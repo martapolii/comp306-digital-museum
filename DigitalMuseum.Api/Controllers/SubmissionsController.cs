@@ -15,6 +15,21 @@ public class SubmissionsController : ControllerBase
         _repository = repository;
     }
 
+    [HttpGet]
+    public ActionResult<SubmissionListItemResponse[]> GetAll()
+    {
+        var submissions = _repository.GetAll()
+            .Select(submission => new SubmissionListItemResponse(
+                submission.Reference,
+                submission.ExhibitId,
+                submission.Title,
+                submission.Description,
+                submission.Status))
+            .ToArray();
+
+        return Ok(submissions);
+    }
+
     [HttpPost]
     public ActionResult<SubmissionStatusResponse> Create(
         CreateSubmissionRequest request)
@@ -46,6 +61,29 @@ public class SubmissionsController : ControllerBase
         return Ok(new SubmissionStatusResponse(
             submission.Reference, submission.Status));
     }
+
+    [HttpPut("{reference}")]
+    public ActionResult<SubmissionListItemResponse> Update(
+        string reference, CreateSubmissionRequest request)
+    {
+        var submission = _repository.Update(
+            reference,
+            request.ExhibitId.Trim(),
+            request.Title.Trim(),
+            request.Description.Trim());
+
+        if (submission is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new SubmissionListItemResponse(
+            submission.Reference,
+            submission.ExhibitId,
+            submission.Title,
+            submission.Description,
+            submission.Status));
+    }
 }
 
 public record CreateSubmissionRequest(
@@ -54,3 +92,10 @@ public record CreateSubmissionRequest(
     [Required] string Description);
 
 public record SubmissionStatusResponse(string Reference, string Status);
+
+public record SubmissionListItemResponse(
+    string Reference,
+    string ExhibitId,
+    string Title,
+    string Description,
+    string Status);
