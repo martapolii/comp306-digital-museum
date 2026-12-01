@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Contributor Portal";
+    var lookupInput = ViewData["LookupInput"] as string;
+}
+
+<h1>Contributor Portal</h1>
+<p>Suggest an item for a museum exhibit.</p>
+
+@if (TempData["SubmissionReference"] is string reference &&
+     TempData["SubmissionStatus"] is string submissionStatus)
+{
+    <div class="alert alert-success" role="status">
+        Submission received. Reference: <strong>@reference</strong>.
+        Status: <strong>@submissionStatus</strong>.
+    </div>
+}
+
+<form asp-controller="Contributor" asp-action="Submit" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label for="exhibit" class="form-label">Exhibit</label>
+        <select id="exhibit" name="ExhibitId" class="form-select" required>
+            <option value="">Select an exhibit</option>
+            <option value="dinosaurs">Dinosaurs</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="title" class="form-label">Item title</label>
+        <input id="title" name="Title" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea id="description" name="Description"
+                  class="form-control" rows="4" required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit item</button>
+</form>
+
+<section class="mt-4 mb-4">
+    <h2>Check submission status</h2>
+
+    <form asp-controller="Contributor" asp-action="CheckStatus" method="get">
+        <div class="mb-3">
+            <label for="reference" class="form-label">Submission reference</label>
+            <input id="reference" name="reference" value="@lookupInput"
+                   class="form-control" required />
+        </div>
+
+        <button type="submit" class="btn btn-outline-primary">Check status</button>
+    </form>
+
+    @if (ViewData["LookupReference"] is string lookupReference &&
+         ViewData["LookupStatus"] is string lookupStatus)
+    {
+        <p class="alert alert-info mt-3" role="status">
+            Reference <strong>@lookupReference</strong> is <strong>@lookupStatus</strong>.
+        </p>
+    }
+
+    @if (ViewData["LookupError"] is string lookupError)
+    {
+        <p class="alert alert-warning mt-3" role="alert">@lookupError</p>
+    }
+</section>
