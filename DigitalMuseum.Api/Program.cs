@@ -10,6 +10,7 @@ public class Program
 
         builder.Services.AddControllers();
         builder.Services.AddSingleton<SubmissionRepository>();
+        builder.Services.AddScoped<IExhibitRepository, ExhibitRepository>(); // when controller asks for IExhibitRepository, ASP.NET Core will supply a ExhibitRepository
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
