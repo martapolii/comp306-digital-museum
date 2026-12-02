@@ -1,0 +1,14 @@
+﻿using AutoMapper;
+using DigitalMuseum.Api.DTOs;
+using DigitalMuseum.Data.Models;
+
+namespace DigitalMuseum.Api.Profiles;
+
+// AutoMapper profile - tells AutoMapper how to turn an Exhibit from your repository into an ExhibitDto for the API reesponse 
+public class ExhibitProfile : Profile
+{
+    public ExhibitProfile()
+    {
+        CreateMap<Exhibit, ExhibitDto>(); // registers the mapping
+    }
+}
