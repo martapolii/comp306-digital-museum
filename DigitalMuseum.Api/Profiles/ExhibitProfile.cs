@@ -9,6 +9,7 @@ public class ExhibitProfile : Profile
 {
     public ExhibitProfile()
     {
+        // Retrieves exhibit info for the client (controller gets Exhibit from repo > copies fields to a ExhibitDto > sends to client as JSON)
         CreateMap<Exhibit, ExhibitDto>(); // registers the mapping
     }
 }
