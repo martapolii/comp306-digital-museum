@@ -1,5 +1,7 @@
 ﻿using DigitalMuseum.Data.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using AutoMapper;
+using DigitalMuseum.Api.DTOs;
 
 namespace DigitalMuseum.Api.Controllers;
 
@@ -7,11 +9,13 @@ namespace DigitalMuseum.Api.Controllers;
 [Route("api/exhibits")]
 public class ExhibitsController : ControllerBase
 {
-    private readonly IExhibitRepository _repository;
+    private readonly IExhibitRepository _repository; // repository interface
+    private readonly IMapper _mapper; // Automapper field
 
-    public ExhibitsController(IExhibitRepository repository)
+    public ExhibitsController(IExhibitRepository repository, IMapper mapper)
     {
         _repository = repository;
+        _mapper = mapper;
     }
 
     // get all exhibits
@@ -19,7 +23,7 @@ public class ExhibitsController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var exhibits = await _repository.GetAllAsync();
-        return Ok(exhibits);
+        return Ok(_mapper.Map<List<ExhibitDto>>(exhibits));
     }
 
     // get an exhibit by Id
@@ -33,6 +37,6 @@ public class ExhibitsController : ControllerBase
             return NotFound();
         }
 
-        return Ok(exhibit);
+        return Ok(_mapper.Map<ExhibitDto>(exhibit));
     }
 }
