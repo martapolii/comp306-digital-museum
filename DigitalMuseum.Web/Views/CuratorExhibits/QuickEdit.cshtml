@@ -4,6 +4,7 @@
 
 @{
     ViewData["Title"] = "Quick Edit Exhibit";
+    var current = ViewData["CurrentExhibit"] as ExhibitViewModel; // show the current field values
 }
 
 <h1>Edit Exhibit</h1>
@@ -14,17 +15,17 @@
 
     <div class="mb-3">
         <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" />
+        <input asp-for="Name" class="form-control" placeholder="@(current?.Name)" />
     </div>
 
     <div class="mb-3">
         <label asp-for="Subject" class="form-label"></label>
-        <input asp-for="Subject" class="form-control" />
+        <input asp-for="Subject" class="form-control" placeholder="@(current?.Subject)" />
     </div>
 
     <div class="mb-3">
         <label asp-for="Description" class="form-label"></label>
-        <textarea asp-for="Description" class="form-control"></textarea>
+        <textarea asp-for="Description" class="form-control" placeholder="@(current?.Description)"></textarea>
     </div>
 
     <button type="submit" class="btn btn-primary">Save updated fields</button>

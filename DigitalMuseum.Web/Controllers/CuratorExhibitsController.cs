@@ -185,14 +185,44 @@ namespace DigitalMuseum.Web.Controllers
 
         // GET the exhibit item via Id (if it exists):
         [HttpGet]
-        public IActionResult QuickEdit(string? id)
+        public async Task<IActionResult> QuickEdit(string? id)
         {
             if (string.IsNullOrWhiteSpace(id))
             {
                 return NotFound();
             }
 
-            return View(new ExhibitPatchViewModel { Id = id });
+            return await ShowQuickEditAsync(new ExhibitPatchViewModel { Id = id });
+        }
+
+        // helper method: add placeholders to the quick-edit form to show current value of the field - makes the forms purpose more obvious
+        private async Task<IActionResult> ShowQuickEditAsync(ExhibitPatchViewModel model)
+        {
+            try
+            {
+                var exhibit = await _api.GetFromJsonAsync<ExhibitViewModel>(
+                    $"api/exhibits/{Uri.EscapeDataString(model.Id)}");
+
+                if (exhibit is null)
+                {
+                    return NotFound();
+                }
+
+                ViewData["CurrentExhibit"] = exhibit;
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            catch (HttpRequestException)
+            {
+                if (ModelState.IsValid)
+                {
+                    ModelState.AddModelError(string.Empty, "Could not load the current exhibit values.");
+                }
+            }
+
+            return View("QuickEdit", model);
         }
 
         // the form submits a POST request to the web app, & the web controller sends a PATCH request to the API:
@@ -211,8 +241,8 @@ namespace DigitalMuseum.Web.Controllers
                 string.IsNullOrWhiteSpace(model.Subject) &&
                 string.IsNullOrWhiteSpace(model.Description))
             {
-                ModelState.AddModelError(string.Empty, "Enter at least one field to update."); // will only work if atleast 1 field is updated
-                return View(model);
+                ModelState.AddModelError(string.Empty, "Edit at least one field to submit the form."); // will only work if atleast 1 field is updated
+                return await ShowQuickEditAsync(model);
             }
 
             try
@@ -246,7 +276,7 @@ namespace DigitalMuseum.Web.Controllers
                 ModelState.AddModelError(string.Empty, "Could not reach the exhibits API.");
             }
 
-            return View(model);
+            return await ShowQuickEditAsync(model);
         }
 
         // Delete an Exhibit ----------------------------------------------------------------------------
