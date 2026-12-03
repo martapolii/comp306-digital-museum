@@ -31,10 +31,24 @@ public class ExhibitRepository : IExhibitRepository
         return Task.FromResult<Exhibit?>(exhibit);
     }
 
-    // 3. AddSync - gives the repo a way to save
+    // 3. AddSync - gives the repo a way to save (POST)
     public Task<bool> AddAsync(Exhibit exhibit)
     {
         return Task.FromResult(_exhibits.TryAdd(exhibit.Id, exhibit)); // returns a bool - true if exhibit was successfully saved, false if not
+    }
+
+    // 4. Replace Sync - gives the repo a way to update/replace an existing exhibits info (PUT)
+    public Task<bool> ReplaceAsync(Exhibit exhibit)
+    {
+        while (_exhibits.TryGetValue(exhibit.Id, out var current))
+        {
+            if (_exhibits.TryUpdate(exhibit.Id, exhibit, current)) // updates an existing entry > loops if more changes made before it updates
+            {
+                return Task.FromResult(true);
+            }
+        }
+
+        return Task.FromResult(false); // returns false if no matching Id found
     }
 
 }
