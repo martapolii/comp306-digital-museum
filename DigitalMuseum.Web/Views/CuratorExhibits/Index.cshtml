@@ -25,7 +25,10 @@ else // 3. request succeeded & the list has exhibits
     <ul>
         @foreach (var exhibit in Model)
         {
-            <li><strong>@exhibit.Name</strong> (@exhibit.Subject)</li>
+            <li>
+                <a asp-action="Details" asp-route-id="@exhibit.Id">@exhibit.Name</a>
+                (@exhibit.Subject)
+            </li>
         }
     </ul>
 }

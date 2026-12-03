@@ -1,5 +1,6 @@
 ﻿using DigitalMuseum.Web.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace DigitalMuseum.Web.Controllers
 {
@@ -25,5 +26,38 @@ namespace DigitalMuseum.Web.Controllers
             }
 
         }
+
+        // fetches details about a specific exhibit using its Id: 
+        public async Task<IActionResult> Details(string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                using var response = await _api.GetAsync( // gets the HTTP response first 
+                    $"api/exhibits/{Uri.EscapeDataString(id)}");
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                response.EnsureSuccessStatusCode();
+
+                var exhibit = await response.Content.ReadFromJsonAsync<ExhibitViewModel>(); // read from JSON into the model only is HTTP response is successful
+                return View(exhibit);
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Could not load the exhibit from the API.");
+            }
+        }
+
+
+
+
     }
 }
