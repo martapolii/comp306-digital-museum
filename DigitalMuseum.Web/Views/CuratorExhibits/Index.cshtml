@@ -9,7 +9,10 @@
 
 <h1>Manage exhibits</h1>
 
-@* 3 possible outcomes: *@
+@* Link to create a new exhibit: *@
+<p><a asp-action="Create">Create New Exhibit</a></p> 
+
+@* 3 possible outcomes when this page opend: *@
 
 @if (ViewData["Error"] is string error) // 1. request failed
 {

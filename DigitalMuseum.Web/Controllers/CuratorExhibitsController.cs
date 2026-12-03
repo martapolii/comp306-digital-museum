@@ -59,7 +59,41 @@ namespace DigitalMuseum.Web.Controllers
             }
         }
 
+        // opens the form to create a new exhibit:
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View(new ExhibitCreateViewModel());
+        }
 
+        // recieves the new-exhibit form, checks it, and sends it to the API:
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(ExhibitCreateViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                using var response = await _api.PostAsJsonAsync("api/exhibits", model);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return RedirectToAction(nameof(Index)); // reloads the exhibist list if request is successful
+                }
+
+                ModelState.AddModelError(string.Empty, "The API could not create the exhibit.");
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(string.Empty, "Could not reach the exhibits API.");
+            }
+
+            return View(model); // keeps the values the curator entered, so they can correct/retry if needed
+        }
 
 
     }
