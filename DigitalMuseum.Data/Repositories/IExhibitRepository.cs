@@ -1,6 +1,6 @@
 ﻿using DigitalMuseum.Data.Models;
 
-// Interface to define how the API will read Exhibits
+// Interface to define how the API will read Exhibits (the 6 required API actions)
 
 namespace DigitalMuseum.Data.Repositories
 {
@@ -20,5 +20,8 @@ namespace DigitalMuseum.Data.Repositories
 
         // 5. Update only a specific field (PATCH)
         Task<bool> PatchAsync(string id, Func<Exhibit, Exhibit> applyChanges);
+
+        // 6. DELETE an exhibit by Id
+        Task<bool> DeleteAsync(string id);
     }
 }

@@ -67,4 +67,10 @@ public class ExhibitRepository : IExhibitRepository
         return Task.FromResult(false);
     }
 
+    // 6. DELETE an exhibit by Id
+    public Task<bool> DeleteAsync(string id)
+    {
+        return Task.FromResult(_exhibits.TryRemove(id, out _)); // tryRemove returns true if successfull; 'out _' discards the removed exhibit
+    }
+
 }

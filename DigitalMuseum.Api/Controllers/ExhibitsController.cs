@@ -99,8 +99,11 @@ public class ExhibitsController : ControllerBase
         return updated ? NoContent() : NotFound();
     }
 
+    // DELETE an exhibit by Id
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(string id)
+    {
+        return await _repository.DeleteAsync(id) ? NoContent() : NotFound();
+    }
 
-
-
-
-} // class end
+} 
