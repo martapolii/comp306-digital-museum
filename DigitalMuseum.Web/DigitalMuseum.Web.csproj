@@ -6,12 +6,4 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Content Remove="Views\CuratorExhibits\Delete.cshtml" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="Views\CuratorExhibits\Delete.cshtml" />
-  </ItemGroup>
-
 </Project>
