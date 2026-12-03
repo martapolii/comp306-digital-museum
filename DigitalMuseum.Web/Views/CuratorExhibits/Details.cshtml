@@ -10,6 +10,9 @@
 <p><strong>Subject</strong> @Model.Subject</p>
 <p>@Model.Description</p>
 
+@* links to quick-edit (PATCH) & full-edit (PUT) forms: *@
+<a asp-action="QuickEdit" asp-route-id="@Model.Id">Quick edit</a> 
 <a asp-action="Edit" asp-route-id="@Model.Id">Edit exhibit</a>
+
 
 <a asp-action="Index">Back to exhibits</a>

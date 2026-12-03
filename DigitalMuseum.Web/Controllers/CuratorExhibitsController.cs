@@ -14,7 +14,7 @@ namespace DigitalMuseum.Web.Controllers
             _api = httpClientFactory.CreateClient("MuseumApi"); 
         }
 
-    // Retrieving Exhibit Information --------------------------------------
+     // Retrieving Exhibit Information ----------------------------------------------------------------------------
 
         // fetches the list info from the API & passes it to the view:
         public async Task<IActionResult> Index() 
@@ -61,7 +61,7 @@ namespace DigitalMuseum.Web.Controllers
             }
         }
 
-    // Creating a New Exhibit --------------------------------------
+        // Creating a New Exhibit ----------------------------------------------------------------------------
 
         // opens the form to create a new exhibit:
         [HttpGet]
@@ -99,8 +99,8 @@ namespace DigitalMuseum.Web.Controllers
             return View(model); // keeps the values the curator entered, so they can correct/retry if needed
         }
 
-     // Editing an Existing Exhibit --------------------------------------
-        
+        // Editing an Existing Exhibit ----------------------------------------------------------------------------
+
         // GET action to fill in the form:
         [HttpGet]
         public async Task<IActionResult> Edit(string? id)
@@ -181,7 +181,73 @@ namespace DigitalMuseum.Web.Controllers
             return View(model);
         }
 
+        // Quick-Edit for Existing Exhibits ----------------------------------------------------------------------------
 
+        // GET the exhibit item via Id (if it exists):
+        [HttpGet]
+        public IActionResult QuickEdit(string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            return View(new ExhibitPatchViewModel { Id = id });
+        }
+
+        // the form submits a POST request to the web app, & the web controller sends a PATCH request to the API:
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> QuickEdit([FromRoute] string? id, ExhibitPatchViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            model.Id = id;
+
+            if (string.IsNullOrWhiteSpace(model.Name) &&
+                string.IsNullOrWhiteSpace(model.Subject) &&
+                string.IsNullOrWhiteSpace(model.Description))
+            {
+                ModelState.AddModelError(string.Empty, "Enter at least one field to update."); // will only work if atleast 1 field is updated
+                return View(model);
+            }
+
+            try
+            {
+                using var request = new HttpRequestMessage(
+                    HttpMethod.Patch, $"api/exhibits/{Uri.EscapeDataString(id)}"); // sends PATCH request to API
+
+                request.Content = JsonContent.Create(new
+                {
+                    Name = string.IsNullOrWhiteSpace(model.Name) ? null : model.Name,
+                    Subject = string.IsNullOrWhiteSpace(model.Subject) ? null : model.Subject,
+                    Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description
+                });
+
+                using var response = await _api.SendAsync(request);
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+
+                ModelState.AddModelError(string.Empty, "The API could not update the exhibit.");
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(string.Empty, "Could not reach the exhibits API.");
+            }
+
+            return View(model);
+        }
 
     }
 }

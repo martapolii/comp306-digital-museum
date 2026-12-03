@@ -1,4 +1,4 @@
-﻿@* Page that displays the form to edit an exhibit (for curators) *@
+﻿@* Page that displays the form to edit an exhibit (PUT) *@
 
 @model DigitalMuseum.Web.Models.ExhibitUpdateViewModel
 
@@ -26,6 +26,6 @@
         <textarea asp-for="Description" class="form-control"></textarea>
     </div>
 
-    <button type="submit" class="btn btn-primary">Submit changes</button>
+    <button type="submit" class="btn btn-primary">Save all fields</button>
     <a asp-action="Index">Cancel</a>
 </form>
