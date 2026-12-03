@@ -95,6 +95,89 @@ namespace DigitalMuseum.Web.Controllers
             return View(model); // keeps the values the curator entered, so they can correct/retry if needed
         }
 
+     // Editing an Existing Exhibit --------------------------------------
+        
+        // GET action to fill in the form:
+        [HttpGet]
+        public async Task<IActionResult> Edit(string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                var exhibit = await _api.GetFromJsonAsync<ExhibitViewModel>( // GET action
+                    $"api/exhibits/{Uri.EscapeDataString(id)}");
+
+                if (exhibit is null)
+                {
+                    return NotFound();
+                }
+
+                return View(new ExhibitUpdateViewModel
+                {
+                    Id = exhibit.Id,
+                    Name = exhibit.Name,
+                    Subject = exhibit.Subject,
+                    Description = exhibit.Description
+                });
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Could not load the exhibit from the API.");
+            }
+        }
+
+        // POST action to recieve the browser form & call the API:
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] string? id, ExhibitUpdateViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            model.Id = id;
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                using var response = await _api.PutAsJsonAsync( // calls the API here
+                    $"api/exhibits/{Uri.EscapeDataString(id)}",
+                    new { model.Name, model.Subject, model.Description });
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+
+                ModelState.AddModelError(string.Empty, "The API could not save the exhibit.");
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(string.Empty, "Could not reach the exhibits API.");
+            }
+
+            return View(model);
+        }
+
+
 
     }
 }
