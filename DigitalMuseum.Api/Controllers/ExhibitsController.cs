@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using AutoMapper;
 using DigitalMuseum.Api.DTOs;
+using DigitalMuseum.Data.Models;
 
 namespace DigitalMuseum.Api.Controllers;
 
@@ -18,7 +19,7 @@ public class ExhibitsController : ControllerBase
         _mapper = mapper;
     }
 
-    // get all exhibits
+    // GET all exhibits
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -26,7 +27,7 @@ public class ExhibitsController : ControllerBase
         return Ok(_mapper.Map<List<ExhibitDto>>(exhibits));
     }
 
-    // get an exhibit by Id
+    // GET an exhibit by Id
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(string id)
     {
@@ -38,5 +39,21 @@ public class ExhibitsController : ControllerBase
         }
 
         return Ok(_mapper.Map<ExhibitDto>(exhibit));
+    }
+
+    // POST - save a new exhibit
+    [HttpPost]
+    public async Task<ActionResult<ExhibitDto>> Create(ExhibitCreateDto request)
+    {
+        var exhibit = _mapper.Map<Exhibit>(request);
+        exhibit.Id = Guid.NewGuid().ToString("N");
+
+        if (!await _repository.AddAsync(exhibit))
+        {
+            return Conflict();
+        }
+
+        var response = _mapper.Map<ExhibitDto>(exhibit);
+        return CreatedAtAction(nameof(GetById), new { id = exhibit.Id }, response);
     }
 }
