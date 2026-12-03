@@ -72,13 +72,13 @@ public class ExhibitsController : ControllerBase
         return NoContent();
     }
 
-    // PATCH - update/replace a specific field for an existing exhibit
+    // PATCH - update/replace specific field(s) for an existing exhibit
     [HttpPatch("{id}")]
     public async Task<IActionResult> Patch(string id, ExhibitPatchDto request)
     {
         if (request.Name is null && request.Subject is null && request.Description is null)
         {
-            return BadRequest("Provide at least one field to update."); // need to change atleast one field for this request to go through
+            return BadRequest("Provide at least one field to update."); // request needs to supply atleast one non-null field (sending the same value that already exists will pass)
         }
 
         if (request.Name?.Trim() == "" ||

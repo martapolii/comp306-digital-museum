@@ -31,7 +31,7 @@ public class ExhibitRepository : IExhibitRepository
         return Task.FromResult<Exhibit?>(exhibit);
     }
 
-    // 3. AddSync - gives the repo a way to save (POST)
+    // 3. AddAsync - gives the repo a way to save (POST)
     public Task<bool> AddAsync(Exhibit exhibit)
     {
         return Task.FromResult(_exhibits.TryAdd(exhibit.Id, exhibit)); // returns a bool - true if exhibit was successfully saved, false if not
@@ -51,7 +51,7 @@ public class ExhibitRepository : IExhibitRepository
         return Task.FromResult(false); // returns false if no matching Id found
     }
 
-    // 5. PatchAsync - update only a specific field (PATCH)
+    // 5. PatchAsync - update specific field(s) (PATCH)
     public Task<bool> PatchAsync(string id, Func<Exhibit, Exhibit> applyChanges)
     {
         while (_exhibits.TryGetValue(id, out var current))
