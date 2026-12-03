@@ -4,20 +4,23 @@ using System.Net;
 
 namespace DigitalMuseum.Web.Controllers
 {
-    public class CuratorExhibitsController : Controller // purpose: asks the exhibits API for the list & passes it to the Razor view, so the curator can see it 
+    public class CuratorExhibitsController : Controller // purpose: gets exhibit data from the API & passes it to the views 
     {
         private readonly HttpClient _api;
 
+        // gets the API client:
         public CuratorExhibitsController(IHttpClientFactory httpClientFactory)
         {
-            _api = httpClientFactory.CreateClient("MuseumApi"); // gets the API client
+            _api = httpClientFactory.CreateClient("MuseumApi"); 
         }
+
+        // fetches the list info from the API & passes it to the view:
         public async Task<IActionResult> Index() 
         {
             try 
             {
-                var exhibits = await _api.GetFromJsonAsync<ExhibitViewModel[]>("api/exhibits"); // fetches the exhibits
-                return View(exhibits ?? Array.Empty<ExhibitViewModel>()); // passes exhbits to the Razor view (if request is null, passes an empty array)
+                var exhibits = await _api.GetFromJsonAsync<ExhibitViewModel[]>("api/exhibits"); // fetches the exhibits list
+                return View(exhibits ?? Array.Empty<ExhibitViewModel>()); // passes list to the Razor view (if deserealized list is null, passes an empty array)
             }
             catch (HttpRequestException) // if request fails, sets the error message for display & returns the view with an empty list
             {
@@ -47,7 +50,7 @@ namespace DigitalMuseum.Web.Controllers
 
                 response.EnsureSuccessStatusCode();
 
-                var exhibit = await response.Content.ReadFromJsonAsync<ExhibitViewModel>(); // read from JSON into the model only is HTTP response is successful
+                var exhibit = await response.Content.ReadFromJsonAsync<ExhibitViewModel>(); // read from JSON into the model only if API response is successful
                 return View(exhibit);
             }
             catch (HttpRequestException)

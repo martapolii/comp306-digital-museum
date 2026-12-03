@@ -27,7 +27,7 @@ public class ExhibitRepository : IExhibitRepository
     // 2. GET a specific exhibit by Id
     public Task<Exhibit?> GetByIdAsync(string id)
     {
-        _exhibits.TryGetValue(id, out var exhibit); // try to get exhibit via id, otherwise will return null
+        _exhibits.TryGetValue(id, out var exhibit); // try to get exhibit via id, otherwise 'out' will return null
         return Task.FromResult<Exhibit?>(exhibit);
     }
 
