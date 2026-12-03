@@ -249,5 +249,65 @@ namespace DigitalMuseum.Web.Controllers
             return View(model);
         }
 
-    }
+        // Delete an Exhibit ----------------------------------------------------------------------------
+
+        // GET action to load the exhibit
+        [HttpGet]
+        public async Task<IActionResult> Delete(string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                var exhibit = await _api.GetFromJsonAsync<ExhibitViewModel>(
+                    $"api/exhibits/{Uri.EscapeDataString(id)}");
+
+                return exhibit is null ? NotFound() : View(exhibit);
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Could not load the exhibit from the API.");
+            }
+        }
+
+        // POST action that calls the delete API endpoint
+        [HttpPost]
+        [ActionName("Delete")] // lets this and above action use the same URL (ASP.NET chooses action based on whether its a GET or POST request)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                using var response = await _api.DeleteAsync(
+                    $"api/exhibits/{Uri.EscapeDataString(id)}");
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                response.EnsureSuccessStatusCode();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Could not delete the exhibit through the API.");
+            }
+        }
+
+
+
+    } // class end
 }
