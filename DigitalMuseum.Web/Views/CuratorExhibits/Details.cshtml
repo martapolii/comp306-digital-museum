@@ -1,0 +1,19 @@
+﻿@* Page for curators to view a specific exhibit *@
+
+@model DigitalMuseum.Web.Models.ExhibitViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<h1>@Model.Name</h1>
+<p><strong>Subject</strong> @Model.Subject</p>
+<p>@Model.Description</p>
+
+@* links to forms for: quick-edit (PATCH), full-edit (PUT), delete *@
+<a asp-action="QuickEdit" asp-route-id="@Model.Id">Quick edit</a> 
+<a asp-action="Edit" asp-route-id="@Model.Id">Edit exhibit</a>
+<a asp-action="Delete" asp-route-id="@Model.Id">Delete exhibit</a>
+
+
+<a asp-action="Index">Back to exhibits</a>

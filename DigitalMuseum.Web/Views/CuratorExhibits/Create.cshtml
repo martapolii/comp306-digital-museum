@@ -1,0 +1,31 @@
+﻿@* Page that displays the form to create a new exhibit (for curators) *@
+
+@model DigitalMuseum.Web.Models.ExhibitCreateViewModel
+
+@{
+    ViewData["Title"] = "Create exhibit";
+}
+
+<h1>Create exhibit</h1>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Subject" class="form-label"></label>
+        <input asp-for="Subject" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create exhibit</button>
+    <a asp-action="Index">Cancel</a>
+</form>
