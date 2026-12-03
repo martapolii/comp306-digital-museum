@@ -12,10 +12,10 @@ namespace DigitalMuseum.Data.Repositories
         // 2. GET a specific exhibit by id
         Task<Exhibit?> GetByIdAsync(string id);
 
-        // 3. AddSync - gives the repo a way to save (POST)
+        // 3. AddSync - gives the repo a way to save a new exhibit (POST)
         Task<bool> AddAsync(Exhibit exhibit);
 
-        // 4. ReplaCe/update method (PUT)
+        // 4. Replace/update method (PUT)
         Task<bool> ReplaceAsync(Exhibit exhibit);
     }
 }

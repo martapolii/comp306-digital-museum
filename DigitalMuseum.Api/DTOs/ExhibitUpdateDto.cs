@@ -2,7 +2,7 @@
 
 namespace DigitalMuseum.Api.DTOs
 {
-    public class ExhibitUpdateDto // updates/replaces the fields of an existing exhibit
+    public class ExhibitUpdateDto // updates/replaces the fields of an existing exhibit (POST)
     {
         [Required]
         public string Name { get; set; } = string.Empty;

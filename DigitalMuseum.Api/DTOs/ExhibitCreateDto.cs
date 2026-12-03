@@ -2,7 +2,7 @@
 
 namespace DigitalMuseum.Api.DTOs
 {
-    public class ExhibitCreateDto // describes what the client sends when creating an exhibit
+    public class ExhibitCreateDto // describes what the client sends when creating an exhibit (POST)
     {
         // only 3 fields because the API will generate the Id
 

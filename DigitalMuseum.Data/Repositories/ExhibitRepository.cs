@@ -37,7 +37,7 @@ public class ExhibitRepository : IExhibitRepository
         return Task.FromResult(_exhibits.TryAdd(exhibit.Id, exhibit)); // returns a bool - true if exhibit was successfully saved, false if not
     }
 
-    // 4. Replace Sync - gives the repo a way to update/replace an existing exhibits info (PUT)
+    // 4. ReplaceAsync - gives the repo a way to update/replace an existing exhibits info (PUT)
     public Task<bool> ReplaceAsync(Exhibit exhibit)
     {
         while (_exhibits.TryGetValue(exhibit.Id, out var current))
