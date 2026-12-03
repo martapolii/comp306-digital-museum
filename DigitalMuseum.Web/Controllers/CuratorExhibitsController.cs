@@ -14,6 +14,8 @@ namespace DigitalMuseum.Web.Controllers
             _api = httpClientFactory.CreateClient("MuseumApi"); 
         }
 
+    // Retrieving Exhibit Information --------------------------------------
+
         // fetches the list info from the API & passes it to the view:
         public async Task<IActionResult> Index() 
         {
@@ -58,6 +60,8 @@ namespace DigitalMuseum.Web.Controllers
                 return StatusCode(502, "Could not load the exhibit from the API.");
             }
         }
+
+    // Creating a New Exhibit --------------------------------------
 
         // opens the form to create a new exhibit:
         [HttpGet]
