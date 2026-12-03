@@ -56,4 +56,19 @@ public class ExhibitsController : ControllerBase
         var response = _mapper.Map<ExhibitDto>(exhibit);
         return CreatedAtAction(nameof(GetById), new { id = exhibit.Id }, response);
     }
+
+    // PUT - update/replace an existing exhibit by Id
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Replace(string id, ExhibitUpdateDto request)
+    {
+        var exhibit = _mapper.Map<Exhibit>(request);
+        exhibit.Id = id;
+
+        if (!await _repository.ReplaceAsync(exhibit))
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
 }
