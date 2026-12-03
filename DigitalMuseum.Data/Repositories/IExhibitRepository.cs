@@ -17,5 +17,8 @@ namespace DigitalMuseum.Data.Repositories
 
         // 4. Replace/update method (PUT)
         Task<bool> ReplaceAsync(Exhibit exhibit);
+
+        // 5. Update only a specific field (PATCH)
+        Task<bool> PatchAsync(string id, Func<Exhibit, Exhibit> applyChanges);
     }
 }

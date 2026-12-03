@@ -51,4 +51,20 @@ public class ExhibitRepository : IExhibitRepository
         return Task.FromResult(false); // returns false if no matching Id found
     }
 
+    // 5. PatchAsync - update only a specific field (PATCH)
+    public Task<bool> PatchAsync(string id, Func<Exhibit, Exhibit> applyChanges)
+    {
+        while (_exhibits.TryGetValue(id, out var current))
+        {
+            var updated = applyChanges(current); // takes the current exhibit & returns an updated copy
+
+            if (_exhibits.TryUpdate(id, updated, current)) // if another request changes exhibit first, reapply the patch to the latest version
+            {
+                return Task.FromResult(true);
+            }
+        }
+
+        return Task.FromResult(false);
+    }
+
 }
