@@ -1,0 +1,57 @@
+﻿using DigitalMuseum.Web.Models;
+using Microsoft.AspNetCore.Mvc;
+using System.Net;
+
+namespace DigitalMuseum.Web.Controllers
+{
+    public class CuratorExhibitItemsController : Controller // purpose: gets exhibit item data from the API & passes it to the views
+    {
+        private readonly HttpClient _api;
+
+        // gets the API client:
+        public CuratorExhibitItemsController(IHttpClientFactory httpClientFactory)
+        {
+            _api = httpClientFactory.CreateClient("MuseumApi");
+        }
+
+        // builds the API address of an exhibit's items
+        private static string ItemsUrl(string exhibitId) => $"api/exhibits/{Uri.EscapeDataString(exhibitId)}/items";
+
+     // Retrieving Exhibit Item Information ----------------------------------------------------------------------------
+
+        // fetches the exhibit & its items from the API & passes them to the view:
+        public async Task<IActionResult> Index(string? exhibitId)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                var exhibit = await _api.GetFromJsonAsync<ExhibitViewModel>( // the exhibit, so the page can show its name
+                    $"api/exhibits/{Uri.EscapeDataString(exhibitId)}");
+
+                if (exhibit is null)
+                {
+                    return NotFound();
+                }
+
+                ViewData["Exhibit"] = exhibit;
+
+                var items = await _api.GetFromJsonAsync<ExhibitItemViewModel[]>(ItemsUrl(exhibitId)); // fetches the items list for this exhibit
+                return View(items ?? Array.Empty<ExhibitItemViewModel>()); // passes list to the Razor view (if deserialized list is null, passes an empty array)
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            catch (HttpRequestException) // if request fails, sets the error message for display & returns the view with an empty list
+            {
+                ViewData["Error"] = "Could not load the exhibit items. Check that the API is running.";
+                return View(Array.Empty<ExhibitItemViewModel>());
+            }
+        }
+
+    } // class end
+}
