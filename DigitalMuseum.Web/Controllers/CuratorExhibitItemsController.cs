@@ -82,5 +82,61 @@ namespace DigitalMuseum.Web.Controllers
             }
         }
 
+        // Creating a New Exhibit Item ----------------------------------------------------------------------------
+
+        // opens the form to add a new item to the exhibit being managed:
+        [HttpGet]
+        public IActionResult Create(string? exhibitId)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId))
+            {
+                return NotFound();
+            }
+
+            return View(new ExhibitItemCreateViewModel { ExhibitId = exhibitId });
+        }
+
+        // receives the new-item form, checks it, and sends it to the API:
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([FromQuery] string? exhibitId, ExhibitItemCreateViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId))
+            {
+                return NotFound();
+            }
+
+            model.ExhibitId = exhibitId;
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                using var response = await _api.PostAsJsonAsync(ItemsUrl(exhibitId),
+                    new { model.Title, model.Description }); // the route supplies the exhibit Id, so only the item fields are sent
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound(); // the exhibit no longer exists
+                }
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return RedirectToAction(nameof(Index), new { exhibitId }); // reloads the exhibit's item list if request is successful
+                }
+
+                ModelState.AddModelError(string.Empty, "The API could not create the item.");
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(string.Empty, "Could not reach the exhibit items API.");
+            }
+
+            return View(model); // keeps the values the curator entered, so they can correct/retry if needed
+        }
+
     } // class end
 }

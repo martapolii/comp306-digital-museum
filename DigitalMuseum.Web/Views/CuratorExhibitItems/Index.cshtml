@@ -10,6 +10,12 @@
 
 <h1>@ViewData["Title"]</h1>
 
+@* Link to add a new item to this exhibit: *@
+@if (exhibit is not null)
+{
+    <p><a asp-action="Create" asp-route-exhibitId="@exhibit.Id">Create New Item</a></p>
+}
+
 @* 3 possible outcomes when this page opens: *@
 
 @if (ViewData["Error"] is string error) // 1. request failed
