@@ -33,6 +33,18 @@ match the API's IIS Express address.
 - Use `dinosaurs` to test the seeded exhibit. 
 - To test deletion, create a temporary exhibit with POST and use its generated ID.
 
+#### Exhibit items
+| Method | Path | What it does | Success response |
+|---|---|---|---|
+| `GET` | `/api/exhibits/{exhibitId}/items` | List the items in an exhibit | `200 OK` |
+| `GET` | `/api/exhibits/{exhibitId}/items/{id}` | Get one item in an exhibit by ID | `200 OK` |
+| `POST` | `/api/exhibits/{exhibitId}/items` | Create an item in an existing exhibit | `201 Created` |
+| `PUT` | `/api/exhibits/{exhibitId}/items/{id}` | Replace all editable fields on an item (it stays in its exhibit) | `204 No Content` |
+| `PATCH` | `/api/exhibits/{exhibitId}/items/{id}` | Update one or more item fields | `204 No Content` |
+| `DELETE` | `/api/exhibits/{exhibitId}/items/{id}` | Delete an item | `204 No Content` |
+- Use `trex-skull` in the `dinosaurs` exhibit to test the seeded item.
+- An item ID used under a different exhibit returns `404 Not Found`.
+
 #### Submissions 
 | Method | Path | What it does | Success response |
 |---|---|---|---|
@@ -59,6 +71,12 @@ exhibit URL with the ID of the exhibit you want to open.
 | Edit exhibit | <https://localhost:7109/CuratorExhibits/Edit/dinosaurs> | <http://localhost:5243/CuratorExhibits/Edit/dinosaurs> | Edit the prefilled form and save all fields using PUT |
 | Quick Edit | <https://localhost:7109/CuratorExhibits/QuickEdit/dinosaurs> | <http://localhost:5243/CuratorExhibits/QuickEdit/dinosaurs> | Update selected fields using PATCH. Gray placeholders show current values. |
 | Delete confirmation | <https://localhost:7109/CuratorExhibits/Delete/dinosaurs> | <http://localhost:5243/CuratorExhibits/Delete/dinosaurs> | Open the confirmation page. Confirming calls DELETE. |
+| Manage items | <https://localhost:7109/CuratorExhibitItems?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems?exhibitId=dinosaurs> | List an exhibit's items (also reached from Manage items on the exhibit details page) |
+| Item details | <https://localhost:7109/CuratorExhibitItems/Details/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Details/trex-skull?exhibitId=dinosaurs> | View an item's title and description |
+| Create item | <https://localhost:7109/CuratorExhibitItems/Create?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Create?exhibitId=dinosaurs> | Add an item to the exhibit using POST |
+| Edit item | <https://localhost:7109/CuratorExhibitItems/Edit/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Edit/trex-skull?exhibitId=dinosaurs> | Edit the prefilled form and save all fields using PUT |
+| Quick Edit item | <https://localhost:7109/CuratorExhibitItems/QuickEdit/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/QuickEdit/trex-skull?exhibitId=dinosaurs> | Update selected fields using PATCH. Gray placeholders show current values. |
+| Delete item confirmation | <https://localhost:7109/CuratorExhibitItems/Delete/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Delete/trex-skull?exhibitId=dinosaurs> | Open the confirmation page. Confirming calls DELETE. |
 | Contributor Portal | <https://localhost:7109/Contributor> | <http://localhost:5243/Contributor> | Suggest an item or check a submission's status |
 | Privacy | <https://localhost:7109/Home/Privacy> | <http://localhost:5243/Home/Privacy> | Open the web app's privacy page |
 
