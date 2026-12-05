@@ -38,4 +38,10 @@ public class ExhibitItemRepository : IExhibitItemRepository
         return Task.FromResult<ExhibitItem?>(item);
     }
 
+    // 3. AddAsync - gives the repo a way to save (POST)
+    public Task<bool> AddAsync(ExhibitItem item)
+    {
+        return Task.FromResult(_items.TryAdd(item.Id, item)); // returns a bool - true if item was successfully saved, false if not
+    }
+
 }

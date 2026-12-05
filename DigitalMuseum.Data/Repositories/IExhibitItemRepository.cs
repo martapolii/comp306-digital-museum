@@ -11,5 +11,8 @@ namespace DigitalMuseum.Data.Repositories
 
         // 2. GET a specific item by id, only if it belongs to the given exhibit
         Task<ExhibitItem?> GetByIdAsync(string exhibitId, string id);
+
+        // 3. AddAsync - gives the repo a way to save a new item (POST)
+        Task<bool> AddAsync(ExhibitItem item);
     }
 }

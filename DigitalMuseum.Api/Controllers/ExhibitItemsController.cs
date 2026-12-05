@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using AutoMapper;
 using DigitalMuseum.Api.DTOs;
+using DigitalMuseum.Data.Models;
 
 namespace DigitalMuseum.Api.Controllers;
 
@@ -45,6 +46,28 @@ public class ExhibitItemsController : ControllerBase
         }
 
         return Ok(_mapper.Map<ExhibitItemDto>(item));
+    }
+
+    // POST - save a new item under an existing exhibit
+    [HttpPost]
+    public async Task<ActionResult<ExhibitItemDto>> Create(string exhibitId, ExhibitItemCreateDto request)
+    {
+        if (await _exhibits.GetByIdAsync(exhibitId) is null)
+        {
+            return NotFound(); // items can only be added to an existing exhibit
+        }
+
+        var item = _mapper.Map<ExhibitItem>(request);
+        item.Id = Guid.NewGuid().ToString("N");
+        item.ExhibitId = exhibitId; // the route supplies the exhibit Id
+
+        if (!await _repository.AddAsync(item))
+        {
+            return Conflict();
+        }
+
+        var response = _mapper.Map<ExhibitItemDto>(item);
+        return CreatedAtAction(nameof(GetById), new { exhibitId, id = item.Id }, response); // 201 with the new item's details URL
     }
 
 }
