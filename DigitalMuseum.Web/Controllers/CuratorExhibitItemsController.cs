@@ -138,5 +138,88 @@ namespace DigitalMuseum.Web.Controllers
             return View(model); // keeps the values the curator entered, so they can correct/retry if needed
         }
 
+        // Editing an Existing Exhibit Item ----------------------------------------------------------------------------
+
+        // GET action to fill in the form with the item's current values:
+        [HttpGet]
+        public async Task<IActionResult> Edit(string? exhibitId, string? id)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                var item = await _api.GetFromJsonAsync<ExhibitItemViewModel>( // GET action
+                    $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}");
+
+                if (item is null)
+                {
+                    return NotFound();
+                }
+
+                return View(new ExhibitItemUpdateViewModel
+                {
+                    Id = item.Id,
+                    ExhibitId = item.ExhibitId,
+                    Title = item.Title,
+                    Description = item.Description
+                });
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Could not load the item from the API.");
+            }
+        }
+
+        // POST action to receive the browser form & call the API:
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromQuery] string? exhibitId, [FromRoute] string? id, ExhibitItemUpdateViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            model.Id = id;
+            model.ExhibitId = exhibitId;
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                using var response = await _api.PutAsJsonAsync( // calls the API here, sending all editable fields
+                    $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}",
+                    new { model.Title, model.Description });
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return RedirectToAction(nameof(Details), new { exhibitId, id });
+                }
+
+                ModelState.AddModelError(string.Empty, "The API could not save the item.");
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(string.Empty, "Could not reach the exhibit items API.");
+            }
+
+            return View(model);
+        }
+
     } // class end
 }

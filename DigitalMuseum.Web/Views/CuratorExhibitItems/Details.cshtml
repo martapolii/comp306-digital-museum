@@ -9,4 +9,7 @@
 <h1>@Model.Title</h1>
 <p>@Model.Description</p>
 
+@* link to the form for: full-edit (PUT) *@
+<a asp-action="Edit" asp-route-exhibitId="@Model.ExhibitId" asp-route-id="@Model.Id">Edit item</a>
+
 <a asp-action="Index" asp-route-exhibitId="@Model.ExhibitId">Back to items</a>
