@@ -12,6 +12,7 @@ public class Program
         builder.Services.AddControllers();
         builder.Services.AddSingleton<SubmissionRepository>();
         builder.Services.AddSingleton<IExhibitRepository, ExhibitRepository>(); // when controller asks for IExhibitRepository, ASP.NET Core will supply a ExhibitRepository
+        builder.Services.AddSingleton<IExhibitItemRepository, ExhibitItemRepository>(); // same for exhibit items
         builder.Services.AddAutoMapper(_ => { }, typeof(ExhibitProfile)); // registers automapper + associated profile
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
