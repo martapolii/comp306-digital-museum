@@ -17,5 +17,8 @@ namespace DigitalMuseum.Data.Repositories
 
         // 4. Replace/update method (PUT) - only if the item is already in the exhibit given by its ExhibitId
         Task<bool> ReplaceAsync(ExhibitItem item);
+
+        // 5. Update specific field(s) on an existing item in the given exhibit (PATCH)
+        Task<bool> PatchAsync(string exhibitId, string id, Func<ExhibitItem, ExhibitItem> applyChanges);
     }
 }

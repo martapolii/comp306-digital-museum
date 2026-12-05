@@ -86,4 +86,29 @@ public class ExhibitItemsController : ControllerBase
         return NoContent();
     }
 
+    // PATCH - update specific field(s) for an existing item
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> Patch(string exhibitId, string id, ExhibitItemPatchDto request)
+    {
+        if (request.Title is null && request.Description is null)
+        {
+            return BadRequest("Provide at least one field to update."); // request needs to supply at least one non-null field
+        }
+
+        if (request.Title?.Trim() == "" || request.Description?.Trim() == "")
+        {
+            return BadRequest("Updated fields cannot be blank."); // & can't be blank
+        }
+
+        var updated = await _repository.PatchAsync(exhibitId, id, current => new ExhibitItem
+        {
+            Id = current.Id,
+            ExhibitId = current.ExhibitId, // the item stays in its exhibit
+            Title = request.Title ?? current.Title, // '??' operator keeps current value when request field is null
+            Description = request.Description ?? current.Description
+        });
+
+        return updated ? NoContent() : NotFound();
+    }
+
 }
