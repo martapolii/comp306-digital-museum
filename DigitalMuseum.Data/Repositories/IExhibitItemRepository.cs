@@ -20,5 +20,8 @@ namespace DigitalMuseum.Data.Repositories
 
         // 5. Update specific field(s) on an existing item in the given exhibit (PATCH)
         Task<bool> PatchAsync(string exhibitId, string id, Func<ExhibitItem, ExhibitItem> applyChanges);
+
+        // 6. DELETE an item by Id, only if it belongs to the given exhibit
+        Task<bool> DeleteAsync(string exhibitId, string id);
     }
 }

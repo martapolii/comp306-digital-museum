@@ -74,4 +74,15 @@ public class ExhibitItemRepository : IExhibitItemRepository
         return Task.FromResult(false);
     }
 
+    // 6. DELETE an item by Id within an exhibit
+    public Task<bool> DeleteAsync(string exhibitId, string id)
+    {
+        if (_items.TryGetValue(id, out var current) && current.ExhibitId == exhibitId) // the item must exist in this exhibit
+        {
+            return Task.FromResult(_items.TryRemove(KeyValuePair.Create(id, current))); // removes it only if it hasn't changed in the meantime
+        }
+
+        return Task.FromResult(false);
+    }
+
 }

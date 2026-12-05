@@ -111,4 +111,11 @@ public class ExhibitItemsController : ControllerBase
         return updated ? NoContent() : NotFound();
     }
 
+    // DELETE an item by Id, only if it belongs to the exhibit in the route
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(string exhibitId, string id)
+    {
+        return await _repository.DeleteAsync(exhibitId, id) ? NoContent() : NotFound();
+    }
+
 }
