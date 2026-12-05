@@ -4,3 +4,60 @@ GET {{DigitalMuseum.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+### Exhibit items (Task 2) - the seeded item is "trex-skull" in the "dinosaurs" exhibit
+
+# List the items in an exhibit
+GET {{DigitalMuseum.Api_HostAddress}}/api/exhibits/dinosaurs/items
+Accept: application/json
+
+###
+
+# Get one item
+GET {{DigitalMuseum.Api_HostAddress}}/api/exhibits/dinosaurs/items/trex-skull
+Accept: application/json
+
+###
+
+# Create an item (201 Created, the API generates the item Id)
+POST {{DigitalMuseum.Api_HostAddress}}/api/exhibits/dinosaurs/items
+Content-Type: application/json
+
+{
+  "title": "Triceratops horn",
+  "description": "A fossil horn from a Triceratops."
+}
+
+###
+
+# Replace all editable fields of an item (204 No Content)
+PUT {{DigitalMuseum.Api_HostAddress}}/api/exhibits/dinosaurs/items/trex-skull
+Content-Type: application/json
+
+{
+  "title": "T. rex skull (cast)",
+  "description": "A cast of a T. rex skull from the Late Cretaceous period."
+}
+
+###
+
+# Update selected fields of an item (204 No Content)
+PATCH {{DigitalMuseum.Api_HostAddress}}/api/exhibits/dinosaurs/items/trex-skull
+Content-Type: application/json
+
+{
+  "title": "Tyrannosaurus rex skull"
+}
+
+###
+
+# An item Id used under the wrong exhibit returns 404
+GET {{DigitalMuseum.Api_HostAddress}}/api/exhibits/no-such-exhibit/items/trex-skull
+Accept: application/json
+
+###
+
+# Delete an item (204 No Content)
+DELETE {{DigitalMuseum.Api_HostAddress}}/api/exhibits/dinosaurs/items/trex-skull
+
+###

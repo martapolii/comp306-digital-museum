@@ -1,0 +1,26 @@
+﻿@* Page that displays the form to edit an exhibit item (PUT) *@
+
+@model DigitalMuseum.Web.Models.ExhibitItemUpdateViewModel
+
+@{
+    ViewData["Title"] = "Edit item";
+}
+
+<h1>Edit item</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" asp-route-exhibitId="@Model.ExhibitId" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save all fields</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" asp-route-exhibitId="@Model.ExhibitId">Cancel</a>
+</form>
