@@ -1,0 +1,15 @@
+﻿@* Page to Delete an exhibit item *@
+
+@model DigitalMuseum.Web.Models.ExhibitItemViewModel
+
+@{
+    ViewData["Title"] = "Delete item";
+}
+
+<h1>Delete item</h1>
+<p>Are you sure you want to delete <strong>@Model.Title</strong>?</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" asp-route-exhibitId="@Model.ExhibitId" method="post">
+    <button type="submit" class="btn btn-danger">Confirm delete</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" asp-route-exhibitId="@Model.ExhibitId">Cancel</a>
+</form>

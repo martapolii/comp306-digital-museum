@@ -317,5 +317,63 @@ namespace DigitalMuseum.Web.Controllers
             return await ShowQuickEditAsync(model);
         }
 
+        // Delete an Exhibit Item ----------------------------------------------------------------------------
+
+        // GET action to load the item, so the confirmation page can show its title
+        [HttpGet]
+        public async Task<IActionResult> Delete(string? exhibitId, string? id)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                var item = await _api.GetFromJsonAsync<ExhibitItemViewModel>(
+                    $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}");
+
+                return item is null ? NotFound() : View(item);
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Could not load the item from the API.");
+            }
+        }
+
+        // POST action that calls the delete API endpoint
+        [HttpPost]
+        [ActionName("Delete")] // lets this and above action use the same URL (ASP.NET chooses action based on whether its a GET or POST request)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed([FromQuery] string? exhibitId, [FromRoute] string? id)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                using var response = await _api.DeleteAsync(
+                    $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}");
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                response.EnsureSuccessStatusCode();
+                return RedirectToAction(nameof(Index), new { exhibitId }); // back to the exhibit's item list
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Could not delete the item through the API.");
+            }
+        }
+
     } // class end
 }
