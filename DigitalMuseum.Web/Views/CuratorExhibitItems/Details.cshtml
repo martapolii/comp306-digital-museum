@@ -1,0 +1,12 @@
+﻿@* Page for curators to view a specific exhibit item *@
+
+@model DigitalMuseum.Web.Models.ExhibitItemViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1>@Model.Title</h1>
+<p>@Model.Description</p>
+
+<a asp-action="Index" asp-route-exhibitId="@Model.ExhibitId">Back to items</a>

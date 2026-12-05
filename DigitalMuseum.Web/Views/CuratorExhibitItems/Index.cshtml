@@ -27,7 +27,9 @@ else // 3. request succeeded & the list has items
     <ul>
         @foreach (var item in Model)
         {
-            <li>@item.Title</li>
+            <li>
+                <a asp-action="Details" asp-route-exhibitId="@item.ExhibitId" asp-route-id="@item.Id">@item.Title</a>
+            </li>
         }
     </ul>
 }

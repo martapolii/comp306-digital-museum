@@ -53,5 +53,34 @@ namespace DigitalMuseum.Web.Controllers
             }
         }
 
+        // fetches details about a specific item in an exhibit using its Id:
+        public async Task<IActionResult> Details(string? exhibitId, string? id)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                using var response = await _api.GetAsync( // gets the HTTP response first
+                    $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}");
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                response.EnsureSuccessStatusCode();
+
+                var item = await response.Content.ReadFromJsonAsync<ExhibitItemViewModel>(); // read from JSON into the model only if API response is successful
+                return View(item);
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, "Could not load the item from the API.");
+            }
+        }
+
     } // class end
 }
