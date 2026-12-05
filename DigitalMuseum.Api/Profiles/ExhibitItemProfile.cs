@@ -16,5 +16,10 @@ public class ExhibitItemProfile : Profile
         CreateMap<ExhibitItemCreateDto, ExhibitItem>()
             .ForMember(item => item.Id, options => options.Ignore())
             .ForMember(item => item.ExhibitId, options => options.Ignore());
+
+        // same as above, but updates/replaces the info for an existing item (maps PUT request fields to an item & the controller sets the Ids from the route)
+        CreateMap<ExhibitItemUpdateDto, ExhibitItem>()
+            .ForMember(item => item.Id, options => options.Ignore())
+            .ForMember(item => item.ExhibitId, options => options.Ignore());
     }
 }

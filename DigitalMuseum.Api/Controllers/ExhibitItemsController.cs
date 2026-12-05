@@ -70,4 +70,20 @@ public class ExhibitItemsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { exhibitId, id = item.Id }, response); // 201 with the new item's details URL
     }
 
+    // PUT - update/replace an existing item by Id, keeping it in its current exhibit
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Replace(string exhibitId, string id, ExhibitItemUpdateDto request)
+    {
+        var item = _mapper.Map<ExhibitItem>(request);
+        item.Id = id;
+        item.ExhibitId = exhibitId; // the item stays in the exhibit from the route
+
+        if (!await _repository.ReplaceAsync(item))
+        {
+            return NotFound(); // no item with this Id in this exhibit
+        }
+
+        return NoContent();
+    }
+
 }

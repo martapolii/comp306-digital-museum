@@ -44,4 +44,18 @@ public class ExhibitItemRepository : IExhibitItemRepository
         return Task.FromResult(_items.TryAdd(item.Id, item)); // returns a bool - true if item was successfully saved, false if not
     }
 
+    // 4. ReplaceAsync - gives the repo a way to update/replace an existing item's info (PUT)
+    public Task<bool> ReplaceAsync(ExhibitItem item)
+    {
+        while (_items.TryGetValue(item.Id, out var current) && current.ExhibitId == item.ExhibitId) // the item must exist in the same exhibit
+        {
+            if (_items.TryUpdate(item.Id, item, current)) // updates an existing entry > loops if more changes made before it updates
+            {
+                return Task.FromResult(true);
+            }
+        }
+
+        return Task.FromResult(false); // returns false if no matching item in this exhibit
+    }
+
 }

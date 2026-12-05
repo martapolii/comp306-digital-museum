@@ -14,5 +14,8 @@ namespace DigitalMuseum.Data.Repositories
 
         // 3. AddAsync - gives the repo a way to save a new item (POST)
         Task<bool> AddAsync(ExhibitItem item);
+
+        // 4. Replace/update method (PUT) - only if the item is already in the exhibit given by its ExhibitId
+        Task<bool> ReplaceAsync(ExhibitItem item);
     }
 }
