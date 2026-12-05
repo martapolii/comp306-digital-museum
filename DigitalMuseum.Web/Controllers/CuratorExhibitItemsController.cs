@@ -221,5 +221,101 @@ namespace DigitalMuseum.Web.Controllers
             return View(model);
         }
 
+        // Quick-Edit for Existing Exhibit Items ----------------------------------------------------------------------------
+
+        // GET the item via Id (if it exists in this exhibit):
+        [HttpGet]
+        public async Task<IActionResult> QuickEdit(string? exhibitId, string? id)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            return await ShowQuickEditAsync(new ExhibitItemPatchViewModel { ExhibitId = exhibitId, Id = id });
+        }
+
+        // helper method: add placeholders to the quick-edit form to show the current value of each field
+        private async Task<IActionResult> ShowQuickEditAsync(ExhibitItemPatchViewModel model)
+        {
+            try
+            {
+                var item = await _api.GetFromJsonAsync<ExhibitItemViewModel>(
+                    $"{ItemsUrl(model.ExhibitId)}/{Uri.EscapeDataString(model.Id)}");
+
+                if (item is null)
+                {
+                    return NotFound();
+                }
+
+                ViewData["CurrentItem"] = item;
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            catch (HttpRequestException)
+            {
+                if (ModelState.IsValid)
+                {
+                    ModelState.AddModelError(string.Empty, "Could not load the current item values.");
+                }
+            }
+
+            return View("QuickEdit", model);
+        }
+
+        // the form submits a POST request to the web app, & the web controller sends a PATCH request to the API:
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> QuickEdit([FromQuery] string? exhibitId, [FromRoute] string? id, ExhibitItemPatchViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            model.Id = id;
+            model.ExhibitId = exhibitId;
+
+            if (string.IsNullOrWhiteSpace(model.Title) && string.IsNullOrWhiteSpace(model.Description))
+            {
+                ModelState.AddModelError(string.Empty, "Edit at least one field to submit the form."); // will only work if at least 1 field is updated
+                return await ShowQuickEditAsync(model);
+            }
+
+            try
+            {
+                using var request = new HttpRequestMessage(
+                    HttpMethod.Patch, $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}"); // sends PATCH request to API
+
+                request.Content = JsonContent.Create(new // only the fields the curator filled in are sent
+                {
+                    Title = string.IsNullOrWhiteSpace(model.Title) ? null : model.Title,
+                    Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description
+                });
+
+                using var response = await _api.SendAsync(request);
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return RedirectToAction(nameof(Details), new { exhibitId, id });
+                }
+
+                ModelState.AddModelError(string.Empty, "The API could not update the item.");
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(string.Empty, "Could not reach the exhibit items API.");
+            }
+
+            return await ShowQuickEditAsync(model);
+        }
+
     } // class end
 }
