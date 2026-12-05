@@ -1,4 +1,5 @@
 using DigitalMuseum.Data.Repositories;
+using DigitalMuseum.Api.Profiles;
 
 namespace DigitalMuseum.Api;
 
@@ -10,6 +11,8 @@ public class Program
 
         builder.Services.AddControllers();
         builder.Services.AddSingleton<SubmissionRepository>();
+        builder.Services.AddSingleton<IExhibitRepository, ExhibitRepository>(); // when controller asks for IExhibitRepository, ASP.NET Core will supply a ExhibitRepository
+        builder.Services.AddAutoMapper(_ => { }, typeof(ExhibitProfile)); // registers automapper + associated profile
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 

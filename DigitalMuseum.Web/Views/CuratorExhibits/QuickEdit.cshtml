@@ -1,0 +1,33 @@
+﻿@* Page that displays the form to quick-edit an exhibit (PATCH) *@
+
+@model DigitalMuseum.Web.Models.ExhibitPatchViewModel
+
+@{
+    ViewData["Title"] = "Quick Edit Exhibit";
+    var current = ViewData["CurrentExhibit"] as ExhibitViewModel; // show the current field values
+}
+
+<h1>Edit Exhibit</h1>
+<p>Leave a field blank to keep its current value.</p>
+
+<form asp-action="QuickEdit" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="@(current?.Name)" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Subject" class="form-label"></label>
+        <input asp-for="Subject" class="form-control" placeholder="@(current?.Subject)" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" placeholder="@(current?.Description)"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save updated fields</button>
+    <a asp-action="Index">Cancel</a>
+</form>
