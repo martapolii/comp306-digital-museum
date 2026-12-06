@@ -1,0 +1,75 @@
+@model DigitalMuseum.Web.Controllers.CuratorSubmissionsController.SubmissionRow[]
+
+@{
+    ViewData["Title"] = "Curator Review";
+}
+
+<h1>Curator Review</h1>
+
+@if (TempData["ReviewMessage"] is string reviewMessage)
+{
+    <div class="alert alert-success" role="status">@reviewMessage</div>
+}
+
+@if (TempData["ReviewError"] is string reviewError)
+{
+    <div class="alert alert-warning" role="alert">@reviewError</div>
+}
+
+@if (ViewData["LoadError"] is string loadError)
+{
+    <div class="alert alert-warning" role="alert">@loadError</div>
+}
+else if (Model.Length == 0)
+{
+    <p>No submissions to review yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Exhibit ID</th>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var submission in Model)
+                {
+                    <tr>
+                        <td>
+                            <details>
+                                <summary>@submission.Title</summary>
+                                <p class="mb-0 mt-2">@submission.Description</p>
+                            </details>
+                        </td>
+                        <td>@submission.ExhibitId</td>
+                        <td>@submission.Reference</td>
+                        <td>@submission.Status</td>
+                        <td>
+                            <form asp-controller="CuratorSubmissions"
+                                  asp-action="Review"
+                                  method="post"
+                                  class="d-flex gap-2">
+                                <input type="hidden" name="reference"
+                                       value="@submission.Reference" />
+                                <button type="submit" name="status" value="Approved"
+                                        class="btn btn-sm btn-success">
+                                    Approve
+                                </button>
+                                <button type="submit" name="status" value="Rejected"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Reject
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
