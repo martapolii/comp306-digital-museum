@@ -1,0 +1,46 @@
+﻿@* Page for curators to manage the items in one exhibit *@
+
+@* tells Razor to expect a read-only list of exhibit item view models *@
+@model IReadOnlyList<DigitalMuseum.Web.Models.ExhibitItemViewModel>
+
+@{
+    var exhibit = ViewData["Exhibit"] as ExhibitViewModel; // the exhibit these items belong to
+    ViewData["Title"] = exhibit is null ? "Manage items" : $"Manage items: {exhibit.Name}";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@* Link to add a new item to this exhibit: *@
+@if (exhibit is not null)
+{
+    <p><a asp-action="Create" asp-route-exhibitId="@exhibit.Id">Create New Item</a></p>
+}
+
+@* 3 possible outcomes when this page opens: *@
+
+@if (ViewData["Error"] is string error) // 1. request failed
+{
+    <p role="alert">@error</p>
+}
+
+else if (Model.Count == 0) // 2. request succeeded with an empty list
+{
+    <p>No items in this exhibit yet.</p>
+}
+
+else // 3. request succeeded & the list has items
+{
+    <ul>
+        @foreach (var item in Model)
+        {
+            <li>
+                <a asp-action="Details" asp-route-exhibitId="@item.ExhibitId" asp-route-id="@item.Id">@item.Title</a>
+            </li>
+        }
+    </ul>
+}
+
+@if (exhibit is not null)
+{
+    <a asp-controller="CuratorExhibits" asp-action="Details" asp-route-id="@exhibit.Id">Back to exhibit</a>
+}
