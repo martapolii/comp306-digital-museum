@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using DigitalMuseum.Data.Models;
+using AutoMapper;
 using DigitalMuseum.Data.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,18 +10,19 @@ namespace DigitalMuseum.Api.Controllers;
 public class SubmissionsController : ControllerBase
 {
     private readonly SubmissionRepository _repository;
+    private readonly IMapper _mapper;
 
-    public SubmissionsController(SubmissionRepository repository)
+    public SubmissionsController(SubmissionRepository repository, IMapper mapper)
     {
         _repository = repository;
+        _mapper = mapper;
     }
 
     [HttpGet]
     public ActionResult<SubmissionListItemResponse[]> GetAll()
     {
-        var submissions = _repository.GetAll()
-            .Select(ToListItem)
-            .ToArray();
+        var submissions = _mapper.Map<SubmissionListItemResponse[]>(
+            _repository.GetAll());
 
         return Ok(submissions);
     }
@@ -35,8 +36,7 @@ public class SubmissionsController : ControllerBase
             request.Title.Trim(),
             request.Description.Trim());
 
-        var response = new SubmissionStatusResponse(
-            submission.Reference, submission.Status);
+        var response = _mapper.Map<SubmissionStatusResponse>(submission);
 
         return CreatedAtAction(
             nameof(GetByReference),
@@ -54,8 +54,7 @@ public class SubmissionsController : ControllerBase
             return NotFound();
         }
 
-        return Ok(new SubmissionStatusResponse(
-            submission.Reference, submission.Status));
+        return Ok(_mapper.Map<SubmissionStatusResponse>(submission));
     }
 
     [HttpPut("{reference}")]
@@ -73,7 +72,7 @@ public class SubmissionsController : ControllerBase
             return NotFound();
         }
 
-        return Ok(ToListItem(submission));
+        return Ok(_mapper.Map<SubmissionListItemResponse>(submission));
     }
 
     [HttpPatch("{reference}")]
@@ -96,8 +95,7 @@ public class SubmissionsController : ControllerBase
             return NotFound();
         }
 
-        return Ok(new SubmissionStatusResponse(
-            submission.Reference, submission.Status));
+        return Ok(_mapper.Map<SubmissionStatusResponse>(submission));
     }
 
     [HttpDelete("{reference}")]
@@ -109,16 +107,6 @@ public class SubmissionsController : ControllerBase
         }
 
         return NoContent();
-    }
-
-    private static SubmissionListItemResponse ToListItem(Submission submission)
-    {
-        return new SubmissionListItemResponse(
-            submission.Reference,
-            submission.ExhibitId,
-            submission.Title,
-            submission.Description,
-            submission.Status);
     }
 }
 
