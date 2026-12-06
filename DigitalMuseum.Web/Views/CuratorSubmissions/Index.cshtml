@@ -1,4 +1,4 @@
-@model DigitalMuseum.Web.Controllers.CuratorSubmissionsController.SubmissionRow[]
+@model DigitalMuseum.Web.Controllers.CuratorSubmissionsController.ReviewPage
 
 @{
     ViewData["Title"] = "Curator Review";
@@ -16,11 +16,16 @@
     <div class="alert alert-warning" role="alert">@reviewError</div>
 }
 
+@if (ViewData["ExhibitError"] is string exhibitError)
+{
+    <div class="alert alert-warning" role="alert">@exhibitError</div>
+}
+
 @if (ViewData["LoadError"] is string loadError)
 {
     <div class="alert alert-warning" role="alert">@loadError</div>
 }
-else if (Model.Length == 0)
+else if (Model.Submissions.Length == 0)
 {
     <p>No submissions to review yet.</p>
 }
@@ -31,15 +36,18 @@ else
             <thead>
                 <tr>
                     <th scope="col">Title</th>
-                    <th scope="col">Exhibit ID</th>
+                    <th scope="col">Exhibit</th>
                     <th scope="col">Reference</th>
                     <th scope="col">Status</th>
                     <th scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var submission in Model)
+                @foreach (var submission in Model.Submissions)
                 {
+                    var exhibit = Model.Exhibits.FirstOrDefault(
+                        option => option.Id == submission.ExhibitId);
+
                     <tr>
                         <td>
                             <details>
@@ -47,25 +55,66 @@ else
                                 <p class="mb-0 mt-2">@submission.Description</p>
                             </details>
                         </td>
-                        <td>@submission.ExhibitId</td>
+                        <td>@(exhibit?.Name ?? submission.ExhibitId)</td>
                         <td>@submission.Reference</td>
                         <td>@submission.Status</td>
                         <td>
-                            <form asp-controller="CuratorSubmissions"
-                                  asp-action="Review"
-                                  method="post"
-                                  class="d-flex gap-2">
-                                <input type="hidden" name="reference"
-                                       value="@submission.Reference" />
+                            <form asp-action="Review" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="reference" value="@submission.Reference" />
                                 <button type="submit" name="status" value="Approved"
-                                        class="btn btn-sm btn-success">
-                                    Approve
-                                </button>
+                                        class="btn btn-sm btn-success">Approve</button>
                                 <button type="submit" name="status" value="Rejected"
-                                        class="btn btn-sm btn-outline-danger">
-                                    Reject
-                                </button>
+                                        class="btn btn-sm btn-outline-danger">Reject</button>
                             </form>
+
+                            <details class="mt-2">
+                                <summary>Edit</summary>
+                                <form asp-action="Edit" method="post" class="mt-2">
+                                    <input type="hidden" name="reference" value="@submission.Reference" />
+                                    <label class="form-label d-block">
+                                        Exhibit
+                                        <select name="exhibitId" class="form-select" required>
+                                            @if (exhibit is null)
+                                            {
+                                                <option value="@submission.ExhibitId" selected>
+                                                    @submission.ExhibitId
+                                                </option>
+                                            }
+                                            @foreach (var option in Model.Exhibits)
+                                            {
+                                                <option value="@option.Id"
+                                                        selected="@(option.Id == submission.ExhibitId)">
+                                                    @option.Name
+                                                </option>
+                                            }
+                                        </select>
+                                    </label>
+                                    <label class="form-label d-block">
+                                        Title
+                                        <input name="title" value="@submission.Title"
+                                               class="form-control" required />
+                                    </label>
+                                    <label class="form-label d-block">
+                                        Description
+                                        <textarea name="description" class="form-control"
+                                                  rows="3" required>@submission.Description</textarea>
+                                    </label>
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        Save changes
+                                    </button>
+                                </form>
+                            </details>
+
+                            <details class="mt-2">
+                                <summary>Delete</summary>
+                                <form asp-action="Delete" method="post" class="mt-2">
+                                    <input type="hidden" name="reference" value="@submission.Reference" />
+                                    <p>Delete this submission?</p>
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        Confirm delete
+                                    </button>
+                                </form>
+                            </details>
                         </td>
                     </tr>
                 }
