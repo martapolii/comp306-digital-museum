@@ -14,8 +14,8 @@ For setup and run commands, see [Running the app](README-running-the-app.md).
 | Web app | IIS Express | HTTPS | `44396` | <https://localhost:44396> |
 | Web app | IIS Express | HTTP | `29903` | <http://localhost:29903> |
 
-The `dotnet run` commands above use the **Project** ports. The web app's
-`MuseumApi` client is configured to call http://localhost:5101/.
+The `dotnet run` commands in [Running the app](README-running-the-app.md)
+use the **Project** ports. The web app's `MuseumApi` client calls `http://localhost:5101/`.
 If you run the API through IIS Express, update that base address to
 match the API's IIS Express address.
 
@@ -52,14 +52,17 @@ match the API's IIS Express address.
 | `GET` | `/api/submissions/{reference}` | Look up a submission's status by reference | `200 OK` |
 | `POST` | `/api/submissions` | Create a submission with `Pending` status and generate a reference | `201 Created` |
 | `PUT` | `/api/submissions/{reference}` | Replace the exhibit ID, title, and description while keeping the current status | `200 OK` |
+| `PATCH` | `/api/submissions/{reference}` | Set the submission status to `Approved` or `Rejected` | `200 OK` |
+| `DELETE` | `/api/submissions/{reference}` | Delete a submission by reference | `204 No Content` |
 
-- To test submission status, use the reference returned when you create a submission.
+- Use the reference returned by `POST /api/submissions` to look up, update, or delete the submission.
+- To test `PATCH`, send `{"status":"Approved"}` or `{"status":"Rejected"}`. This endpoint updates the submission status.
+- The local repositories keep data in memory. Restarting the API clears submissions and restores the seeded exhibit and exhibit item.
 
 ## Quick links
 
-These links use the **Project** launch profiles. Replace `dinosaurs` in an
-exhibit URL with the ID of the exhibit you want to open.
-
+These links use the **Project** launch profiles. Replace `dinosaurs` with the
+exhibit ID and `trex-skull` with the item ID you want to open.
 
 | Page | HTTPS | HTTP | What you can do |
 |---|---|---|---|
@@ -77,9 +80,15 @@ exhibit URL with the ID of the exhibit you want to open.
 | Edit item | <https://localhost:7109/CuratorExhibitItems/Edit/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Edit/trex-skull?exhibitId=dinosaurs> | Edit the prefilled form and save all fields using PUT |
 | Quick Edit item | <https://localhost:7109/CuratorExhibitItems/QuickEdit/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/QuickEdit/trex-skull?exhibitId=dinosaurs> | Update selected fields using PATCH. Gray placeholders show current values. |
 | Delete item confirmation | <https://localhost:7109/CuratorExhibitItems/Delete/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Delete/trex-skull?exhibitId=dinosaurs> | Open the confirmation page. Confirming calls DELETE. |
-| Contributor Portal | <https://localhost:7109/Contributor> | <http://localhost:5243/Contributor> | Suggest an item or check a submission's status |
+| Contributor Portal | <https://localhost:7109/Contributor> | <http://localhost:5243/Contributor> | Select an existing exhibit, submit a proposed item, or check a submission's status |
+| Curator Review | <https://localhost:7109/CuratorSubmissions> | <http://localhost:5243/CuratorSubmissions> | List, approve, reject, edit, or delete submissions |
 | Privacy | <https://localhost:7109/Home/Privacy> | <http://localhost:5243/Home/Privacy> | Open the web app's privacy page |
 
-The Contributor Portal submits its form to `POST /Contributor/Submit`
-and checks status through `GET /Contributor/CheckStatus?reference=...`.
-It currently offers **Dinosaurs** as the exhibit choice.
+The Contributor Portal loads its exhibit choices from `GET /api/exhibits`.
+It submits the form through `POST /Contributor/Submit` and checks status
+through `GET /Contributor/CheckStatus?reference=...`.
+
+On the Curator Review page, the browser posts approval or rejection to
+`/CuratorSubmissions/Review`, edits to `/CuratorSubmissions/Edit`, and
+deletes to `/CuratorSubmissions/Delete`. The web app calls the submission
+API using `PATCH`, `PUT`, and `DELETE`, respectively.
