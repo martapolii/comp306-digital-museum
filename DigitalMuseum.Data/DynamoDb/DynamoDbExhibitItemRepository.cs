@@ -56,8 +56,32 @@ public class DynamoDbExhibitItemRepository : IExhibitItemRepository
     // 3. AddAsync - saves a new item only if that Id is not taken in the exhibit yet (POST)
     public Task<bool> AddAsync(ExhibitItem item) => PutAsync(item, ItemIsNew);
 
-    // 4. ReplaceAsync - replaces an item only if it already exists in the same exhibit (PUT)
-    public Task<bool> ReplaceAsync(ExhibitItem item) => PutAsync(item, ItemExists);
+    // 4. ReplaceAsync - replaces the title & description of an item that already exists in the same exhibit (PUT).
+    // Only these two fields are written, so the item keeps its ImageKey, like the in-memory repository.
+    public async Task<bool> ReplaceAsync(ExhibitItem item)
+    {
+        try
+        {
+            await _db.UpdateItemAsync(new UpdateItemRequest
+            {
+                TableName = _table,
+                Key = KeyOf(item.ExhibitId, item.Id),
+                UpdateExpression = "SET #title = :title, #description = :description",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#title"] = "Title", ["#description"] = "Description" },
+                ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+                {
+                    [":title"] = Text(item.Title),
+                    [":description"] = Text(item.Description)
+                },
+                ConditionExpression = ItemExists
+            });
+            return true;
+        }
+        catch (ConditionalCheckFailedException)
+        {
+            return false;
+        }
+    }
 
     // 5. PatchAsync - reads the current item, applies the changes & saves it back (PATCH)
     public async Task<bool> PatchAsync(string exhibitId, string id, Func<ExhibitItem, ExhibitItem> applyChanges)
@@ -105,19 +129,31 @@ public class DynamoDbExhibitItemRepository : IExhibitItemRepository
         ["Id"] = Text(id)
     };
 
-    private static Dictionary<string, AttributeValue> ToItem(ExhibitItem item) => new()
+    private static Dictionary<string, AttributeValue> ToItem(ExhibitItem item)
     {
-        ["ExhibitId"] = Text(item.ExhibitId),
-        ["Id"] = Text(item.Id),
-        ["Title"] = Text(item.Title),
-        ["Description"] = Text(item.Description)
-    };
+        var attributes = new Dictionary<string, AttributeValue>
+        {
+            ["ExhibitId"] = Text(item.ExhibitId),
+            ["Id"] = Text(item.Id),
+            ["Title"] = Text(item.Title),
+            ["Description"] = Text(item.Description)
+        };
+
+        // the S3 path of the item's image, saved only when the item has one
+        if (!string.IsNullOrEmpty(item.ImageKey))
+        {
+            attributes["ImageKey"] = Text(item.ImageKey);
+        }
+
+        return attributes;
+    }
 
     private static ExhibitItem FromItem(Dictionary<string, AttributeValue> item) => new()
     {
         Id = GetText(item, "Id"),
         ExhibitId = GetText(item, "ExhibitId"),
         Title = GetText(item, "Title"),
-        Description = GetText(item, "Description")
+        Description = GetText(item, "Description"),
+        ImageKey = item.ContainsKey("ImageKey") ? GetText(item, "ImageKey") : null
     };
 }
