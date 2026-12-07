@@ -17,7 +17,7 @@
 }
 else
 {
-    <ul>
+    <ul class="museum-list">
         @foreach (var item in Model.Items)
         {
             <li><a asp-action="Item" asp-route-id="@item.Id" asp-route-exhibitId="@exhibit.Id">@item.Title</a></li>

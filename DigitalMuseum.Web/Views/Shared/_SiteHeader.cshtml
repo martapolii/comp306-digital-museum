@@ -1,0 +1,36 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    var sections = new[]
+    {
+        (Controller: "Visitor", Label: "Browse Exhibits"),
+        (Controller: "Contributor", Label: "Contributor Portal"),
+        (Controller: "CuratorExhibits", Label: "Manage Exhibits"),
+        (Controller: "CuratorSubmissions", Label: "Curator Review")
+    };
+}
+
+<header class="museum-header">
+    <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Main navigation">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">Digital Museum</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#museum-navigation"
+                    aria-controls="museum-navigation" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="museum-navigation">
+                <ul class="navbar-nav ms-lg-auto gap-lg-2">
+                    @foreach (var entry in sections)
+                    {
+                        var isCurrent = currentController == entry.Controller ||
+                            (currentController == "CuratorExhibitItems" && entry.Controller == "CuratorExhibits");
+                        <li class="nav-item">
+                            <a class="nav-link @(isCurrent ? "active" : null)"
+                               aria-current="@(isCurrent ? "location" : null)"
+                               asp-controller="@entry.Controller" asp-action="Index">@entry.Label</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
