@@ -9,6 +9,31 @@
 <h1>@Model.Title</h1>
 <p>@Model.Description</p>
 
+@* Form for image upload *@
+@if (TempData["ImageUploadMessage"] is string message)
+{
+    <p class="alert alert-success" role="status">@message</p>
+}
+
+@if (TempData["ImageUploadError"] is string error)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+
+<form asp-action="UploadImage"
+      asp-route-id="@Model.Id"
+      asp-route-exhibitId="@Model.ExhibitId"
+      method="post"
+      enctype="multipart/form-data">
+    <div class="mb-3">
+        <label for="file" class="form-label">Exhibit image</label>
+        <input id="file" name="file" type="file" class="form-control"
+               accept=".jpg,.jpeg,.png" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Upload image</button>
+</form>
+
 @* links to forms for: quick-edit (PATCH), full-edit (PUT), delete *@
 <a asp-action="QuickEdit" asp-route-exhibitId="@Model.ExhibitId" asp-route-id="@Model.Id">Quick edit</a>
 <a asp-action="Edit" asp-route-exhibitId="@Model.ExhibitId" asp-route-id="@Model.Id">Edit item</a>
