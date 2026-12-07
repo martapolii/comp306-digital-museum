@@ -58,10 +58,10 @@ public class SubmissionsController : ControllerBase
     }
 
     [HttpPut("{reference}")]
-    public ActionResult<SubmissionListItemResponse> Update(
+    public async Task<ActionResult<SubmissionListItemResponse>> Update(
         string reference, CreateSubmissionRequest request)
     {
-        var submission = _repository.Update(
+        var submission = await _repository.UpdateAsync(
             reference,
             request.ExhibitId.Trim(),
             request.Title.Trim(),
@@ -76,7 +76,7 @@ public class SubmissionsController : ControllerBase
     }
 
     [HttpPatch("{reference}")]
-    public ActionResult<SubmissionStatusResponse> UpdateStatus(
+    public async Task<ActionResult<SubmissionStatusResponse>> UpdateStatus(
         string reference, UpdateSubmissionStatusRequest request)
     {
         var status = request.Status.Trim();
@@ -88,7 +88,16 @@ public class SubmissionsController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        var submission = _repository.UpdateStatus(reference, status);
+        var (submission, conflict) = await _repository.ReviewAsync(reference, status);
+
+        if (conflict is not null)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = conflict
+            });
+        }
 
         if (submission is null)
         {
@@ -99,9 +108,9 @@ public class SubmissionsController : ControllerBase
     }
 
     [HttpDelete("{reference}")]
-    public IActionResult Delete(string reference)
+    public async Task<IActionResult> Delete(string reference)
     {
-        if (!_repository.Delete(reference))
+        if (!await _repository.DeleteAsync(reference))
         {
             return NotFound();
         }
