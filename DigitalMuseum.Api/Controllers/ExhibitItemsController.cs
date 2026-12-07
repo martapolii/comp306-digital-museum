@@ -148,6 +148,22 @@ public class ExhibitItemsController : ControllerBase
         return await _repository.DeleteAsync(exhibitId, id) ? NoContent() : NotFound();
     }
 
+    // DELETE an item's image by Id, only if it belongs to the exhibit in the route
+    [HttpDelete("{id}/image")]
+    public async Task<IActionResult> RemoveImage(string exhibitId, string id)
+    {
+        var updated = await _repository.PatchAsync(exhibitId, id, current => new ExhibitItem
+        {
+            Id = current.Id,
+            ExhibitId = current.ExhibitId,
+            Title = current.Title,
+            Description = current.Description,
+            ImageKey = null
+        });
+
+        return updated ? NoContent() : NotFound();
+    }
+
     // inject the IAmazonS3 client & read the bucket
     [HttpPost("{id}/image")]
     [Consumes("multipart/form-data")]

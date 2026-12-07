@@ -91,17 +91,20 @@ namespace DigitalMuseum.Web.Controllers
             [FromQuery] string? exhibitId,
             [FromRoute] string? id,
             IFormFile? file,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            [FromQuery] bool returnToEdit = false)
         {
             if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
             {
                 return NotFound();
             }
 
+            var returnAction = returnToEdit ? nameof(Edit) : nameof(Details);
+
             if (file is null || file.Length == 0)
             {
                 TempData["ImageUploadError"] = "Choose an image to upload.";
-                return RedirectToAction(nameof(Details), new { exhibitId, id });
+                return RedirectToAction(returnAction, new { exhibitId, id });
             }
 
             try
@@ -136,7 +139,45 @@ namespace DigitalMuseum.Web.Controllers
                 TempData["ImageUploadError"] = "Could not reach the exhibit items API.";
             }
 
-            return RedirectToAction(nameof(Details), new { exhibitId, id });
+            return RedirectToAction(returnAction, new { exhibitId, id });
+        }
+
+        // removes an image from an exhibit item
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveImage(
+            [FromQuery] string? exhibitId, [FromRoute] string? id, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                var url = $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}/image";
+                using var response = await _api.DeleteAsync(url, cancellationToken);
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["ImageUploadMessage"] = "Image removed.";
+                }
+                else
+                {
+                    TempData["ImageUploadError"] = "Could not remove the image. Please try again.";
+                }
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ImageUploadError"] = "Could not reach the exhibit items API.";
+            }
+
+            return RedirectToAction(nameof(Edit), new { exhibitId, id });
         }
 
         // Creating a New Exhibit Item ----------------------------------------------------------------------------
@@ -221,7 +262,8 @@ namespace DigitalMuseum.Web.Controllers
                     Id = item.Id,
                     ExhibitId = item.ExhibitId,
                     Title = item.Title,
-                    Description = item.Description
+                    Description = item.Description,
+                    ImageUrl = item.ImageUrl
                 });
             }
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
@@ -249,7 +291,7 @@ namespace DigitalMuseum.Web.Controllers
 
             if (!ModelState.IsValid)
             {
-                return View(model);
+                return await ShowEditWithErrorsAsync(model);
             }
 
             try
@@ -275,7 +317,23 @@ namespace DigitalMuseum.Web.Controllers
                 ModelState.AddModelError(string.Empty, "Could not reach the exhibit items API.");
             }
 
-            return View(model);
+            return await ShowEditWithErrorsAsync(model);
+        }
+
+        private async Task<IActionResult> ShowEditWithErrorsAsync(ExhibitItemUpdateViewModel model)
+        {
+            try
+            {
+                var url = $"{ItemsUrl(model.ExhibitId)}/{Uri.EscapeDataString(model.Id)}";
+                var item = await _api.GetFromJsonAsync<ExhibitItemViewModel>(url);
+                model.ImageUrl = item?.ImageUrl;
+            }
+            catch (HttpRequestException)
+            {
+                model.ImageUrl = null;
+            }
+
+            return View(nameof(Edit), model);
         }
 
         // Quick-Edit for Existing Exhibit Items ----------------------------------------------------------------------------
