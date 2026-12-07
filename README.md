@@ -44,6 +44,17 @@ An **exhibit** is a themed group of museum content, such as Dinosaurs. An **exhi
 
 Each controller supports six actions: list all records, get one by ID, create (`POST`), replace (`PUT`), partially update (`PATCH`), and delete (`DELETE`). The web client will demonstrate all 18 actions across the three controllers.
 
+### Image upload and curator sign-in
+
+| App | Method | Path | Purpose |
+|---|---|---|---|
+| API | `POST` | `/api/exhibits/{exhibitId}/items/{id}/image` | Upload a JPEG or PNG to S3 and attach it to an exhibit item. |
+| Web | `GET` | `/CuratorAccount/Login` | Open the curator sign-in form. |
+| Web | `POST` | `/CuratorAccount/Login` | Sign in and set the curator session cookie. |
+| Web | `POST` | `/CuratorAccount/Logout` | Sign out and clear the session cookie. |
+
+See [API endpoints and quick links](README-summary-ports-endpoints-quickLinks.md) for upload details and [the local run guide](README-running-the-app.md#curator-access-for-the-local-demo) for curator setup.
+
 ## Task Breakdown
 
 | Task | What it includes |

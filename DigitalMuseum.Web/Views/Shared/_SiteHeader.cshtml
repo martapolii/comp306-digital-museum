@@ -29,6 +29,12 @@
                                asp-controller="@entry.Controller" asp-action="Index">@entry.Label</a>
                         </li>
                     }
+                    @if (User.IsInRole("Curator"))
+                    {
+                        <form asp-controller="CuratorAccount" asp-action="Logout" method="post">
+                            <button type="submit">Sign out</button>
+                        </form>
+                    }
                 </ul>
             </div>
         </div>

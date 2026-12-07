@@ -1,3 +1,5 @@
+using Amazon;
+using Amazon.S3;
 using DigitalMuseum.Data.DynamoDb;
 using DigitalMuseum.Data.Repositories;
 using DigitalMuseum.Api.Profiles;
@@ -11,6 +13,18 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddControllers();
+
+        // AWS S3 client for storing and retrieving images
+        builder.Services.AddSingleton<IAmazonS3>(_ =>
+        {
+            var region = builder.Configuration["MuseumImages:Region"];
+            if (string.IsNullOrWhiteSpace(region))
+            {
+                return new AmazonS3Client();
+            }
+
+            return new AmazonS3Client(RegionEndpoint.GetBySystemName(region));
+        });
         builder.Services.AddSingleton<SubmissionRepository>();
 
         // Storage:Provider chooses where the data is kept: "InMemory" (default) or "DynamoDb"

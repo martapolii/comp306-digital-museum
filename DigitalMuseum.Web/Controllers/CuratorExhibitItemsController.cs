@@ -1,9 +1,11 @@
 ﻿using DigitalMuseum.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DigitalMuseum.Web.Controllers
 {
+    [Authorize(Roles = "Curator")] // restrict page to authorized curator accounts only
     public class CuratorExhibitItemsController : Controller // purpose: gets exhibit item data from the API & passes it to the views
     {
         private readonly HttpClient _api;
