@@ -1,22 +1,232 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+:root {
+    --museum-bg: #f5f2ea;
+    --museum-surface: #fffdf8;
+    --museum-ink: #222e29;
+    --museum-muted: #4d5e54;
+    --museum-green: #225741;
+    --museum-dark: #183b32;
+    --museum-border: #cfdbd0;
+    --museum-gold: #ecca88;
+    --museum-heading-font: Georgia, "Times New Roman", serif;
 }
 
 body {
-  margin-bottom: 60px;
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    color: var(--museum-ink);
+    background: var(--museum-bg);
+}
+
+.museum-main {
+    flex: 1;
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(2rem, 5vw, 4rem);
+}
+
+h1, h2, h3, .navbar-brand {
+    font-family: var(--museum-heading-font);
+}
+
+h1, h2, h3 {
+    color: var(--museum-dark);
+    line-height: 1.2;
+}
+
+h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+h2 {
+    margin-bottom: .75rem;
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+}
+
+p {
+    line-height: 1.65;
+}
+
+a {
+    color: var(--museum-green);
+    text-underline-offset: .2em;
+}
+
+a:hover {
+    color: var(--museum-dark);
+}
+
+:where(a, button, summary):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.skip-link:focus {
+    position: fixed;
+    z-index: 1100;
+    inset: .75rem auto auto .75rem;
+    padding: .55rem .85rem;
+    background: var(--museum-surface);
+}
+
+.museum-header {
+    color: white;
+    background: var(--museum-dark);
+}
+
+.museum-header .navbar {
+    padding-block: .75rem;
+}
+
+.museum-header .navbar-brand {
+    color: white;
+    font-size: 1.45rem;
+}
+
+.museum-header .nav-link {
+    padding-inline: .75rem;
+    border-radius: .4rem;
+    color: #e2eee6;
+}
+
+.museum-header .nav-link:hover,
+.museum-header .nav-link.active {
+    color: white;
+    background-color: #2f5549;
+}
+
+.museum-hero {
+    padding: clamp(1.75rem, 7vw, 5rem);
+    border-radius: 1rem;
+    color: #edf5ed;
+    background: radial-gradient(ellipse at top right, #486453, transparent 68%), var(--museum-dark);
+}
+
+.museum-hero h1 {
+    color: white;
+    font-size: clamp(2.7rem, 8vw, 5.5rem);
+    letter-spacing: -.04em;
+}
+
+.museum-hero p {
+    max-width: 42ch;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    margin-bottom: 1.5rem;
+}
+
+.museum-hero-link,
+.museum-hero-link:hover,
+.museum-hero-link:focus {
+    border-color: transparent;
+    color: #2e2718;
+    background: var(--museum-gold);
+}
+
+.museum-hero-link:hover {
+    background: #f4daa4;
+}
+
+.museum-home-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.museum-panel {
+    padding: clamp(1rem, 3vw, 1.65rem);
+    border: 1px solid var(--museum-border);
+    border-radius: .75rem;
+    background: var(--museum-surface);
+}
+
+.museum-home-sections a, .museum-list a {
+    font-weight: 600;
+}
+
+.museum-form {
+    max-width: 47rem;
+}
+
+.museum-list {
+    max-width: 48rem;
+    padding: 0;
+    list-style: none;
+}
+
+.museum-list > li {
+    padding: .8rem 1rem;
+    border: 1px solid var(--museum-border);
+    border-radius: .5rem;
+    background: var(--museum-surface);
+}
+
+.museum-list > li + li {
+    margin-top: .5rem;
+}
+
+.museum-main .table-responsive {
+    padding: .25rem .65rem;
+    border: 1px solid var(--museum-border);
+    border-radius: .65rem;
+    background: var(--museum-surface);
+}
+
+.museum-main .table > thead {
+    color: var(--museum-dark);
+}
+
+.museum-main .table td {
+    overflow-wrap: anywhere;
+}
+
+.museum-main summary {
+    width: fit-content;
+    cursor: pointer;
+}
+
+.form-control, .form-select {
+    border-color: #82988a;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--museum-green);
+    box-shadow: 0 0 0 .2rem rgba(34, 87, 65, .23);
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: var(--museum-green);
+    border-color: var(--museum-green);
+}
+
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+    color: #fff;
+    background-color: var(--museum-dark);
+    border-color: var(--museum-dark);
+}
+
+.btn-outline-primary {
+    color: var(--museum-green);
+    border-color: var(--museum-green);
+}
+
+.btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary:active {
+    color: #fff;
+    background-color: var(--museum-green);
+    border-color: var(--museum-green);
+}
+
+.museum-footer {
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--museum-border);
+    color: var(--museum-muted);
+}
+
+.museum-main [role="alert"], .museum-main [role="status"] {
+    overflow-wrap: anywhere;
 }

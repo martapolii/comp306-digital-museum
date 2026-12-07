@@ -1,8 +1,22 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="museum-hero" aria-labelledby="home-title">
+    <h1 id="home-title">Digital Museum</h1>
+    <p>Explore exhibits, learn about the objects in our collection, or suggest an item for curators to review.</p>
+    <a class="btn museum-hero-link" asp-controller="Visitor" asp-action="Index">Browse Exhibits</a>
+</section>
+
+<div class="museum-home-sections">
+    <section class="museum-panel" aria-labelledby="contribute-title">
+        <h2 id="contribute-title">Contribute an item</h2>
+        <p>Suggest an object for an exhibit and track your submission.</p>
+        <a asp-controller="Contributor" asp-action="Index">Contributor Portal</a>
+    </section>
+    <section class="museum-panel" aria-labelledby="curate-title">
+        <h2 id="curate-title">Curate the collection</h2>
+        <p>Create and update exhibits and manage the objects on display.</p>
+        <a asp-controller="CuratorExhibits" asp-action="Index">Manage Exhibits</a>
+    </section>
 </div>
