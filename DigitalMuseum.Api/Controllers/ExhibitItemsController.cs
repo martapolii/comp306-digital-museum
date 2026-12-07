@@ -1,4 +1,4 @@
-﻿using DigitalMuseum.Data.Repositories;
+using DigitalMuseum.Data.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using AutoMapper;
 using DigitalMuseum.Api.DTOs;
@@ -168,7 +168,7 @@ public class ExhibitItemsController : ControllerBase
         using var fileStream = file.OpenReadStream(); 
         var header = new byte[8];
         var bytesRead = await fileStream.ReadAtLeastAsync(
-            header, header.Length, throwIfEndOfStream: false,
+            header, header.Length, throwOnEndOfStream: false,
             cancellationToken: cancellationToken);
 
         // check the file signature to ensure it's a valid JPEG or PNG
