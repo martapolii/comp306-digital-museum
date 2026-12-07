@@ -42,8 +42,14 @@ match the API's IIS Express address.
 | `PUT` | `/api/exhibits/{exhibitId}/items/{id}` | Replace all editable fields on an item (it stays in its exhibit) | `204 No Content` |
 | `PATCH` | `/api/exhibits/{exhibitId}/items/{id}` | Update one or more item fields | `204 No Content` |
 | `DELETE` | `/api/exhibits/{exhibitId}/items/{id}` | Delete an item | `204 No Content` |
+| `POST` | `/api/exhibits/{exhibitId}/items/{id}/image` | Upload and attach an image to an item | `204 No Content` |
 - Use `trex-skull` in the `dinosaurs` exhibit to test the seeded item.
 - An item ID used under a different exhibit returns `404 Not Found`.
+
+
+To test image upload in local Swagger, use `POST /api/exhibits/dinosaurs/items/trex-skull/image`. Send `multipart/form-data` with a JPEG or PNG in the `file` field. The file must be nonempty and no larger than 5 MiB. Set `MuseumImages__BucketName` and `MuseumImages__Region` in the API environment and run it with AWS credentials that can upload to the bucket.
+
+The API returns `400 Bad Request` for an invalid file, `404 Not Found` for an item missing from the specified exhibit, `503 Service Unavailable` if the bucket name is missing, and `502 Bad Gateway` if the S3 upload fails. The API route currently accepts direct requests without a curator session.
 
 #### Submissions 
 | Method | Path | What it does | Success response |
@@ -59,6 +65,16 @@ match the API's IIS Express address.
 - To test `PATCH`, send `{"status":"Approved"}` or `{"status":"Rejected"}`. This endpoint updates the submission status.
 - The local repositories keep data in memory. Restarting the API clears submissions and restores the seeded exhibit and exhibit item.
 
+## Curator Web routes
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/CuratorAccount/Login` | Show the sign-in form. An optional `returnUrl` can take the curator back to a local page after sign-in. |
+| `POST` | `/CuratorAccount/Login` | Check the configured credentials and set the session cookie on success. |
+| `POST` | `/CuratorAccount/Logout` | Clear the signed-in curator's cookie and redirect to the home page. |
+
+Use the Web forms for sign-in and sign-out. Both POST actions require an antiforgery token. See [curator setup for the local demo](README-running-the-app.md#curator-access-for-the-local-demo).
+
 ## Quick links
 
 These links use the **Project** launch profiles. Replace `dinosaurs` with the
@@ -68,6 +84,7 @@ exhibit ID and `trex-skull` with the item ID you want to open.
 |---|---|---|---|
 | API Swagger | <https://localhost:7147/swagger> | <http://localhost:5101/swagger> | Browse and test the API endpoints |
 | Web app home | <https://localhost:7109/> | <http://localhost:5243/> | Open the web app |
+| Curator sign-in | <https://localhost:7109/CuratorAccount/Login> | <http://localhost:5243/CuratorAccount/Login> | Sign in to manage exhibits and review submissions |
 | Manage exhibits | <https://localhost:7109/CuratorExhibits> | <http://localhost:5243/CuratorExhibits> | List exhibits and open their details |
 | Exhibit details | <https://localhost:7109/CuratorExhibits/Details/dinosaurs> | <http://localhost:5243/CuratorExhibits/Details/dinosaurs> | View the exhibit's name, subject, and description |
 | Create exhibit | <https://localhost:7109/CuratorExhibits/Create> | <http://localhost:5243/CuratorExhibits/Create> | Add an exhibit using POST |
