@@ -12,14 +12,16 @@ public class ExhibitItemProfile : Profile
         // maps an exhibit item to the response DTO used by GET and POST
         CreateMap<ExhibitItem, ExhibitItemDto>(); // registers the mapping
 
-        // This mapping goes the other way (maps POST request fields to an item & the controller sets the Ids)
+        // Create - This mapping goes the other way (maps POST request fields to an item & the controller sets the Ids)
         CreateMap<ExhibitItemCreateDto, ExhibitItem>()
             .ForMember(item => item.Id, options => options.Ignore())
-            .ForMember(item => item.ExhibitId, options => options.Ignore());
+            .ForMember(item => item.ExhibitId, options => options.Ignore())
+            .ForMember(item => item.ImageKey, options => options.Ignore());
 
-        // same as above, but updates/replaces the info for an existing item (maps PUT request fields to an item & the controller sets the Ids from the route)
+        // Update - same as above, but updates/replaces the info for an existing item (maps PUT request fields to an item & the controller sets the Ids from the route)
         CreateMap<ExhibitItemUpdateDto, ExhibitItem>()
             .ForMember(item => item.Id, options => options.Ignore())
-            .ForMember(item => item.ExhibitId, options => options.Ignore());
+            .ForMember(item => item.ExhibitId, options => options.Ignore())
+            .ForMember(item => item.ImageKey, options => options.Ignore());
     }
 }

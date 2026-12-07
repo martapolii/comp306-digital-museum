@@ -105,7 +105,8 @@ public class ExhibitItemsController : ControllerBase
             Id = current.Id,
             ExhibitId = current.ExhibitId, // the item stays in its exhibit
             Title = request.Title ?? current.Title, // '??' operator keeps current value when request field is null
-            Description = request.Description ?? current.Description
+            Description = request.Description ?? current.Description,
+            ImageKey = current.ImageKey
         });
 
         return updated ? NoContent() : NotFound();

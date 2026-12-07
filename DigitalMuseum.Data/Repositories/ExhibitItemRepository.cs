@@ -49,7 +49,16 @@ public class ExhibitItemRepository : IExhibitItemRepository
     {
         while (_items.TryGetValue(item.Id, out var current) && current.ExhibitId == item.ExhibitId) // the item must exist in the same exhibit
         {
-            if (_items.TryUpdate(item.Id, item, current)) // updates an existing entry > loops if more changes made before it updates
+            var replacement = new ExhibitItem
+            {
+                Id = current.Id,
+                ExhibitId = current.ExhibitId,
+                Title = item.Title,
+                Description = item.Description,
+                ImageKey = current.ImageKey
+            };
+
+            if (_items.TryUpdate(item.Id, replacement, current)) // updates an existing entry > loops if more changes made before it updates
             {
                 return Task.FromResult(true);
             }

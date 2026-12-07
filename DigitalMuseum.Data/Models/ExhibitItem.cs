@@ -7,5 +7,6 @@
         public string ExhibitId { get; set; } = string.Empty; // the exhibit this item belongs to
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
+        public string? ImageKey { get; set; } // the objects path inside S3
     }
 }
