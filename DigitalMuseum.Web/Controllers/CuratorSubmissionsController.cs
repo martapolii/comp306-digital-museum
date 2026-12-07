@@ -2,9 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DigitalMuseum.Web.Controllers;
 
+[Authorize(Roles = "Curator")] // restrict page to authorized curator accounts only
 public class CuratorSubmissionsController : Controller
 {
     private readonly HttpClient _api;
