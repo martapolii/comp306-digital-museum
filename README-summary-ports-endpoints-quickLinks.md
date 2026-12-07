@@ -47,7 +47,7 @@ match the API's IIS Express address.
 - An item ID used under a different exhibit returns `404 Not Found`.
 
 
-To test image upload in local Swagger, use `POST /api/exhibits/dinosaurs/items/trex-skull/image`. Send `multipart/form-data` with a JPEG or PNG in the `file` field. The file must be nonempty and no larger than 5 MiB. Set `MuseumImages__BucketName` and `MuseumImages__Region` in the API environment and run it with AWS credentials that can upload to the bucket.
+To test image upload in local Swagger, use `POST /api/exhibits/dinosaurs/items/trex-skull/image`. Send `multipart/form-data` with a nonempty `.jpg`, `.jpeg`, or `.png` file in the `file` field. Set `MuseumImages__BucketName` and `MuseumImages__Region` in the API environment and run it with AWS credentials that can upload to the bucket.
 
 The API returns `400 Bad Request` for an invalid file, `404 Not Found` for an item missing from the specified exhibit, `503 Service Unavailable` if the bucket name is missing, and `502 Bad Gateway` if the S3 upload fails. The API route currently accepts direct requests without a curator session.
 
