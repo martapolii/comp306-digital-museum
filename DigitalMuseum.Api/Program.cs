@@ -1,3 +1,4 @@
+using DigitalMuseum.Data.DynamoDb;
 using DigitalMuseum.Data.Repositories;
 using DigitalMuseum.Api.Profiles;
 
@@ -11,13 +12,36 @@ public class Program
 
         builder.Services.AddControllers();
         builder.Services.AddSingleton<SubmissionRepository>();
-        builder.Services.AddSingleton<IExhibitRepository, ExhibitRepository>(); // when controller asks for IExhibitRepository, ASP.NET Core will supply a ExhibitRepository
+
+        // Storage:Provider chooses where the data is kept: "InMemory" (default) or "DynamoDb"
+        var useDynamoDb = string.Equals(builder.Configuration["Storage:Provider"], "DynamoDb", StringComparison.OrdinalIgnoreCase);
+
+        if (useDynamoDb)
+        {
+            var dynamoDbSettings = builder.Configuration.GetSection(DynamoDbSettings.SectionName).Get<DynamoDbSettings>() ?? new DynamoDbSettings();
+            builder.Services.AddSingleton(dynamoDbSettings);
+            builder.Services.AddSingleton(DynamoDbClientFactory.Create(dynamoDbSettings));
+            builder.Services.AddSingleton<IExhibitRepository, DynamoDbExhibitRepository>();
+        }
+        else
+        {
+            builder.Services.AddSingleton<IExhibitRepository, ExhibitRepository>(); // when controller asks for IExhibitRepository, ASP.NET Core will supply a ExhibitRepository
+        }
+
         builder.Services.AddSingleton<IExhibitItemRepository, ExhibitItemRepository>(); // same for exhibit items
         builder.Services.AddAutoMapper(_ => { }, typeof(ExhibitProfile)); // registers automapper + associated profile
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
         var app = builder.Build();
+
+        if (useDynamoDb)
+        {
+            // creates any missing DynamoDB tables before the API starts taking requests
+            DynamoDbTableSetup.CreateMissingTablesAsync(
+                app.Services.GetRequiredService<Amazon.DynamoDBv2.IAmazonDynamoDB>(),
+                app.Services.GetRequiredService<DynamoDbSettings>()).GetAwaiter().GetResult();
+        }
 
         if (app.Environment.IsDevelopment())
         {
