@@ -8,4 +8,13 @@
 <h1>@Model.Title</h1>
 <p>@Model.Description</p>
 
+@if (string.IsNullOrWhiteSpace(Model.ImageUrl))
+{
+    <p>No image available.</p>
+}
+else
+{
+    <img src="@Model.ImageUrl" alt="@Model.Title" class="img-fluid mb-3" />
+}
+
 <a asp-action="Exhibit" asp-route-id="@Model.ExhibitId">Back to exhibit</a>

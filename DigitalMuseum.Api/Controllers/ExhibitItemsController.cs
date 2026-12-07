@@ -5,6 +5,7 @@ using DigitalMuseum.Api.DTOs;
 using DigitalMuseum.Data.Models;
 using Amazon.Runtime;
 using Amazon.S3;
+using Amazon.S3.Model;
 using Amazon.S3.Transfer;
 
 namespace DigitalMuseum.Api.Controllers;
@@ -60,7 +61,20 @@ public class ExhibitItemsController : ControllerBase
             return NotFound(); // no item with this Id in this exhibit
         }
 
-        return Ok(_mapper.Map<ExhibitItemDto>(item));
+        // map the item to a DTO and generate a pre-signed URL for the image if it exists
+        var response = _mapper.Map<ExhibitItemDto>(item);
+        var bucketName = _configuration["MuseumImages:BucketName"];
+        if (!string.IsNullOrWhiteSpace(item.ImageKey) && !string.IsNullOrWhiteSpace(bucketName))
+        {
+            response.ImageUrl = await _s3.GetPreSignedURLAsync(new GetPreSignedUrlRequest
+            {
+                BucketName = bucketName,
+                Key = item.ImageKey,
+                Expires = DateTime.UtcNow.AddMinutes(5)
+            });
+        }
+
+        return Ok(response);
     }
 
     // POST - save a new item under an existing exhibit
