@@ -59,13 +59,16 @@ else
                         <td>@submission.Reference</td>
                         <td>@submission.Status</td>
                         <td>
-                            <form asp-action="Review" method="post" class="d-flex gap-2">
-                                <input type="hidden" name="reference" value="@submission.Reference" />
-                                <button type="submit" name="status" value="Approved"
-                                        class="btn btn-sm btn-success">Approve</button>
-                                <button type="submit" name="status" value="Rejected"
-                                        class="btn btn-sm btn-outline-danger">Reject</button>
-                            </form>
+                            @if (submission.Status != "Approved")
+                            {
+                                <form asp-action="Review" method="post" class="d-flex gap-2">
+                                    <input type="hidden" name="reference" value="@submission.Reference" />
+                                    <button type="submit" name="status" value="Approved"
+                                            class="btn btn-sm btn-success">Approve</button>
+                                    <button type="submit" name="status" value="Rejected"
+                                            class="btn btn-sm btn-outline-danger">Reject</button>
+                                </form>
+                            }
 
                             <details class="mt-2">
                                 <summary>Edit</summary>
