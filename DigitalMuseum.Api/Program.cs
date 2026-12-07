@@ -44,6 +44,11 @@ public class Program
             DynamoDbTableSetup.CreateMissingTablesAsync(
                 app.Services.GetRequiredService<Amazon.DynamoDBv2.IAmazonDynamoDB>(),
                 app.Services.GetRequiredService<DynamoDbSettings>()).GetAwaiter().GetResult();
+
+            // adds the sample exhibits and items that are not in the tables yet
+            SampleData.AddMissingAsync(
+                app.Services.GetRequiredService<IExhibitRepository>(),
+                app.Services.GetRequiredService<IExhibitItemRepository>()).GetAwaiter().GetResult();
         }
 
         if (app.Environment.IsDevelopment())
