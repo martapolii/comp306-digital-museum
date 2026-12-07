@@ -1,0 +1,25 @@
+@* View for displaying exhibits under a specific subject *@
+@model IReadOnlyList<ExhibitViewModel>
+
+@{
+    var subject = ViewData["Subject"];
+    ViewData["Title"] = subject;
+}
+
+<h1>@subject exhibits</h1>
+
+@if (Model.Count == 0)
+{
+    <p>No exhibits in this subject yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var exhibit in Model)
+        {
+            <li><a asp-action="Exhibit" asp-route-id="@exhibit.Id">@exhibit.Name</a></li>
+        }
+    </ul>
+}
+
+<a asp-action="Index">Back to subjects</a>

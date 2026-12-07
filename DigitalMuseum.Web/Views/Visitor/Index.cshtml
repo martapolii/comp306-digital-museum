@@ -1,0 +1,17 @@
+@* View for displaying the list of subjects for the visitor to choose from *@
+@model IReadOnlyList<string>
+
+@{
+    ViewData["Title"] = "Browse Exhibits";
+}
+
+<h1>Browse Exhibits</h1>
+
+<ul>
+    @foreach (var subject in Model)
+    {
+        <li><a asp-action="Subject" asp-route-subject="@subject">@subject</a></li>
+    }
+</ul>
+
+<a asp-controller="Home" asp-action="Index">Back to home</a>

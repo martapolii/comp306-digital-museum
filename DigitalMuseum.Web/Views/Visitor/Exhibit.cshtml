@@ -1,0 +1,28 @@
+@* View for displaying an exhibit and its items *@
+@model VisitorExhibitViewModel
+
+@{
+    var exhibit = Model.Exhibit;
+    ViewData["Title"] = exhibit.Name;
+}
+
+<h1>@exhibit.Name</h1>
+<p><strong>Subject</strong> @exhibit.Subject</p>
+<p>@exhibit.Description</p>
+
+<h2>Items</h2>
+@if (Model.Items.Count == 0)
+{
+    <p>No items in this exhibit yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in Model.Items)
+        {
+            <li><a asp-action="Item" asp-route-id="@item.Id" asp-route-exhibitId="@exhibit.Id">@item.Title</a></li>
+        }
+    </ul>
+}
+
+<a asp-action="Subject" asp-route-subject="@exhibit.Subject">Back to exhibits</a>
