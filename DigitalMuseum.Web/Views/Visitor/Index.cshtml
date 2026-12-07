@@ -7,7 +7,7 @@
 
 <h1>Browse Exhibits</h1>
 
-<ul>
+<ul class="museum-list">
     @foreach (var subject in Model)
     {
         <li><a asp-action="Subject" asp-route-subject="@subject">@subject</a></li>
