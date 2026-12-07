@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace DigitalMuseum.Web.Controllers
 {
-    [Authorize(Roles = "Curator")] // restrict page to authorized curator accounts only
+    [Authorize(Roles = "Curator")] // restrict page to authorized curator accounts only    
     public class CuratorExhibitItemsController : Controller // purpose: gets exhibit item data from the API & passes it to the views
     {
         private readonly HttpClient _api;
@@ -82,6 +82,61 @@ namespace DigitalMuseum.Web.Controllers
             {
                 return StatusCode(502, "Could not load the item from the API.");
             }
+        }
+
+        // uploads an image for an exhibit item
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UploadImage(
+            [FromQuery] string? exhibitId,
+            [FromRoute] string? id,
+            IFormFile? file,
+            CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            if (file is null || file.Length == 0)
+            {
+                TempData["ImageUploadError"] = "Choose an image to upload.";
+                return RedirectToAction(nameof(Details), new { exhibitId, id });
+            }
+
+            try
+            {
+                using var form = new MultipartFormDataContent();
+                form.Add(new StreamContent(file.OpenReadStream()), "file", file.FileName);
+
+                var url = $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}/image";
+                using var response = await _api.PostAsync(url, form, cancellationToken);
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["ImageUploadMessage"] = "Image uploaded.";
+                }
+                else
+                {
+                    TempData["ImageUploadError"] = response.StatusCode switch
+                    {
+                        HttpStatusCode.BadRequest => "Choose a nonempty JPEG or PNG image.",
+                        HttpStatusCode.ServiceUnavailable => "Image storage is not configured.",
+                        _ => "Could not upload the image. Please try again."
+                    };
+                }
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ImageUploadError"] = "Could not reach the exhibit items API.";
+            }
+
+            return RedirectToAction(nameof(Details), new { exhibitId, id });
         }
 
         // Creating a New Exhibit Item ----------------------------------------------------------------------------
