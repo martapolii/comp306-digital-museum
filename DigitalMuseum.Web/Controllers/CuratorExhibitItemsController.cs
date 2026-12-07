@@ -128,7 +128,7 @@ namespace DigitalMuseum.Web.Controllers
                 {
                     TempData["ImageUploadError"] = response.StatusCode switch
                     {
-                        HttpStatusCode.BadRequest => "Choose a nonempty JPEG or PNG image.",
+                        HttpStatusCode.BadRequest => "Choose a non-empty JPEG or PNG image.",
                         HttpStatusCode.ServiceUnavailable => "Image storage is not configured.",
                         _ => "Could not upload the image. Please try again."
                     };
