@@ -1,0 +1,107 @@
+using DigitalMuseum.Web.Models;
+using Microsoft.AspNetCore.Mvc;
+using System.Net;
+
+namespace DigitalMuseum.Web.Controllers
+{
+    public class VisitorController : Controller
+    {
+        private static readonly string[] Subjects = { "History", "Biology", "Art" };
+        private readonly HttpClient _api;
+
+        // gets the same API client used by the curator pages
+        public VisitorController(IHttpClientFactory httpClientFactory)
+        {
+            _api = httpClientFactory.CreateClient("MuseumApi");
+        }
+
+        // Method to show the subjects for the visitor to pick from
+        [HttpGet]
+        public IActionResult Index()
+        {
+            return View(Subjects);
+        }
+
+        // Method to show the exhibits for a subject the visitor picked
+        [HttpGet]
+        public async Task<IActionResult> Subject(string? subject)
+        {
+            var selectedSubject = Subjects.FirstOrDefault(name =>
+                string.Equals(name, subject?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (selectedSubject is null)
+            {
+                return NotFound();
+            }
+
+            var exhibits = await _api.GetFromJsonAsync<ExhibitViewModel[]>("api/exhibits")
+                ?? Array.Empty<ExhibitViewModel>();
+
+            // keeps only the exhibits for the subject the visitor picked
+            var matchingExhibits = exhibits.Where(exhibit =>
+                string.Equals(exhibit.Subject?.Trim(), selectedSubject, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+
+            ViewData["Subject"] = selectedSubject;
+            return View(matchingExhibits);
+        }
+
+        // Method to show the details of a specific exhibit
+        [HttpGet]
+        public async Task<IActionResult> Exhibit(string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            var exhibitUrl = $"api/exhibits/{Uri.EscapeDataString(id)}";
+
+            try
+            {
+                var exhibit = await _api.GetFromJsonAsync<ExhibitViewModel>(exhibitUrl);
+                if (exhibit is null)
+                {
+                    return NotFound();
+                }
+
+                // the items endpoint already filters by exhibit ID
+                var items = await _api.GetFromJsonAsync<ExhibitItemViewModel[]>($"{exhibitUrl}/items")
+                    ?? Array.Empty<ExhibitItemViewModel>();
+
+                return View(new VisitorExhibitViewModel
+                {
+                    Exhibit = exhibit,
+                    Items = items
+                });
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+        }
+
+        // Method to show the details of a specific item within an exhibit
+        [HttpGet]
+        public async Task<IActionResult> Item(string? exhibitId, string? id)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            // the API uses both IDs to look up the item in its exhibit
+            var itemUrl = $"api/exhibits/{Uri.EscapeDataString(exhibitId)}/items/{Uri.EscapeDataString(id)}";
+
+            try
+            {
+                var item = await _api.GetFromJsonAsync<ExhibitItemViewModel>(itemUrl);
+                return item is null ? NotFound() : View(item);
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+        }
+    }
+}

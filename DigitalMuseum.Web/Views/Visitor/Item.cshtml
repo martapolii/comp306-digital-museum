@@ -1,0 +1,11 @@
+@* View for displaying an individual exhibit item *@
+@model ExhibitItemViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1>@Model.Title</h1>
+<p>@Model.Description</p>
+
+<a asp-action="Exhibit" asp-route-id="@Model.ExhibitId">Back to exhibit</a>
