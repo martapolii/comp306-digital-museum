@@ -10,7 +10,8 @@ public class ExhibitItemProfile : Profile
     public ExhibitItemProfile()
     {
         // maps an exhibit item to the response DTO used by GET and POST
-        CreateMap<ExhibitItem, ExhibitItemDto>(); // registers the mapping
+        CreateMap<ExhibitItem, ExhibitItemDto>() // registers the mapping
+            .ForMember(item => item.ImageUrl, options => options.Ignore());
 
         // Create - This mapping goes the other way (maps POST request fields to an item & the controller sets the Ids)
         CreateMap<ExhibitItemCreateDto, ExhibitItem>()

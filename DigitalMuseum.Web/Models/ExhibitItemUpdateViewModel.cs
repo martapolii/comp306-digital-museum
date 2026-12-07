@@ -6,6 +6,7 @@ public class ExhibitItemUpdateViewModel // form model for editing an existing ex
 {
     public string Id { get; set; } = string.Empty; // added properties so the view can build the form's URL
     public string ExhibitId { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
 
     [Required]
     public string Title { get; set; } = string.Empty;

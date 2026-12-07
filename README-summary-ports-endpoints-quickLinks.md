@@ -43,11 +43,12 @@ match the API's IIS Express address.
 | `PATCH` | `/api/exhibits/{exhibitId}/items/{id}` | Update one or more item fields | `204 No Content` |
 | `DELETE` | `/api/exhibits/{exhibitId}/items/{id}` | Delete an item | `204 No Content` |
 | `POST` | `/api/exhibits/{exhibitId}/items/{id}/image` | Upload and attach an image to an item | `204 No Content` |
+| `DELETE` | `/api/exhibits/{exhibitId}/items/{id}/image` | Remove the image association from an item | `204 No Content` |
 - Use `trex-skull` in the `dinosaurs` exhibit to test the seeded item.
 - An item ID used under a different exhibit returns `404 Not Found`.
 
 
-To test image upload in local Swagger, use `POST /api/exhibits/dinosaurs/items/trex-skull/image`. Send `multipart/form-data` with a JPEG or PNG in the `file` field. The file must be nonempty and no larger than 5 MiB. Set `MuseumImages__BucketName` and `MuseumImages__Region` in the API environment and run it with AWS credentials that can upload to the bucket.
+To test image upload in local Swagger, use `POST /api/exhibits/dinosaurs/items/trex-skull/image`. Send `multipart/form-data` with a nonempty `.jpg`, `.jpeg`, or `.png` file in the `file` field. Set `MuseumImages__BucketName` and `MuseumImages__Region` in the API environment and run it with AWS credentials that can upload to the bucket.
 
 The API returns `400 Bad Request` for an invalid file, `404 Not Found` for an item missing from the specified exhibit, `503 Service Unavailable` if the bucket name is missing, and `502 Bad Gateway` if the S3 upload fails. The API route currently accepts direct requests without a curator session.
 
@@ -94,7 +95,7 @@ exhibit ID and `trex-skull` with the item ID you want to open.
 | Manage items | <https://localhost:7109/CuratorExhibitItems?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems?exhibitId=dinosaurs> | List an exhibit's items (also reached from Manage items on the exhibit details page) |
 | Item details | <https://localhost:7109/CuratorExhibitItems/Details/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Details/trex-skull?exhibitId=dinosaurs> | View an item's title and description |
 | Create item | <https://localhost:7109/CuratorExhibitItems/Create?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Create?exhibitId=dinosaurs> | Add an item to the exhibit using POST |
-| Edit item | <https://localhost:7109/CuratorExhibitItems/Edit/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Edit/trex-skull?exhibitId=dinosaurs> | Edit the prefilled form and save all fields using PUT |
+| Edit item | <https://localhost:7109/CuratorExhibitItems/Edit/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Edit/trex-skull?exhibitId=dinosaurs> | Edit the title and description, or upload, replace, or remove the image |
 | Quick Edit item | <https://localhost:7109/CuratorExhibitItems/QuickEdit/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/QuickEdit/trex-skull?exhibitId=dinosaurs> | Update selected fields using PATCH. Gray placeholders show current values. |
 | Delete item confirmation | <https://localhost:7109/CuratorExhibitItems/Delete/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/CuratorExhibitItems/Delete/trex-skull?exhibitId=dinosaurs> | Open the confirmation page. Confirming calls DELETE. |
 | Contributor Portal | <https://localhost:7109/Contributor> | <http://localhost:5243/Contributor> | Select an existing exhibit, submit a proposed item, or check a submission's status |

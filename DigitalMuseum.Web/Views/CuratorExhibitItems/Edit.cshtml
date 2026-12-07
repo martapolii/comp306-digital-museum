@@ -4,6 +4,7 @@
 
 @{
     ViewData["Title"] = "Edit item";
+    var hasImage = !string.IsNullOrWhiteSpace(Model.ImageUrl);
 }
 
 <h1>Edit item</h1>
@@ -24,3 +25,47 @@
     <button type="submit" class="btn btn-primary">Save all fields</button>
     <a asp-action="Details" asp-route-id="@Model.Id" asp-route-exhibitId="@Model.ExhibitId">Cancel</a>
 </form>
+
+<h2>Exhibit image</h2>
+@* Image changes save separately from the title and description.- Diff endpoits for each, so was easier to implement this way *@
+
+@if (TempData["ImageUploadMessage"] is string message)
+{
+    <p class="alert alert-success" role="status">@message</p>
+}
+@if (TempData["ImageUploadError"] is string error)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+
+@if (hasImage)
+{
+    <img src="@Model.ImageUrl" alt="@Model.Title" class="img-fluid mb-3" />
+}
+else if (ViewData.ModelState.IsValid)
+{
+    <p>No image available.</p>
+}
+
+<form asp-action="UploadImage"
+      asp-route-id="@Model.Id"
+      asp-route-exhibitId="@Model.ExhibitId"
+      asp-route-returnToEdit="true"
+      method="post"
+      enctype="multipart/form-data">
+    <div class="mb-3">
+        <label for="file" class="form-label">@(hasImage ? "Replacement image" : "Choose an image")</label>
+        <input id="file" name="file" type="file" class="form-control"
+               accept=".jpg,.jpeg,.png" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">@(hasImage ? "Replace image" : "Upload image")</button>
+</form>
+
+@if (hasImage)
+{
+    <form asp-action="RemoveImage" asp-route-id="@Model.Id"
+          asp-route-exhibitId="@Model.ExhibitId" method="post" class="mt-2">
+        <button type="submit" class="btn btn-outline-danger">Remove image</button>
+    </form>
+}

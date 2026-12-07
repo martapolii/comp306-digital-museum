@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace DigitalMuseum.Web.Controllers
 {
-    [Authorize(Roles = "Curator")] // restrict page to authorized curator accounts only
+    [Authorize(Roles = "Curator")] // restrict page to authorized curator accounts only    
     public class CuratorExhibitItemsController : Controller // purpose: gets exhibit item data from the API & passes it to the views
     {
         private readonly HttpClient _api;
@@ -82,6 +82,102 @@ namespace DigitalMuseum.Web.Controllers
             {
                 return StatusCode(502, "Could not load the item from the API.");
             }
+        }
+
+        // uploads an image for an exhibit item
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UploadImage(
+            [FromQuery] string? exhibitId,
+            [FromRoute] string? id,
+            IFormFile? file,
+            CancellationToken cancellationToken,
+            [FromQuery] bool returnToEdit = false)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            var returnAction = returnToEdit ? nameof(Edit) : nameof(Details);
+
+            if (file is null || file.Length == 0)
+            {
+                TempData["ImageUploadError"] = "Choose an image to upload.";
+                return RedirectToAction(returnAction, new { exhibitId, id });
+            }
+
+            try
+            {
+                using var form = new MultipartFormDataContent();
+                form.Add(new StreamContent(file.OpenReadStream()), "file", file.FileName);
+
+                var url = $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}/image";
+                using var response = await _api.PostAsync(url, form, cancellationToken);
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["ImageUploadMessage"] = "Image uploaded.";
+                }
+                else
+                {
+                    TempData["ImageUploadError"] = response.StatusCode switch
+                    {
+                        HttpStatusCode.BadRequest => "Choose a non-empty JPEG or PNG image.",
+                        HttpStatusCode.ServiceUnavailable => "Image storage is not configured.",
+                        _ => "Could not upload the image. Please try again."
+                    };
+                }
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ImageUploadError"] = "Could not reach the exhibit items API.";
+            }
+
+            return RedirectToAction(returnAction, new { exhibitId, id });
+        }
+
+        // removes an image from an exhibit item
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveImage(
+            [FromQuery] string? exhibitId, [FromRoute] string? id, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                var url = $"{ItemsUrl(exhibitId)}/{Uri.EscapeDataString(id)}/image";
+                using var response = await _api.DeleteAsync(url, cancellationToken);
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["ImageUploadMessage"] = "Image removed.";
+                }
+                else
+                {
+                    TempData["ImageUploadError"] = "Could not remove the image. Please try again.";
+                }
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ImageUploadError"] = "Could not reach the exhibit items API.";
+            }
+
+            return RedirectToAction(nameof(Edit), new { exhibitId, id });
         }
 
         // Creating a New Exhibit Item ----------------------------------------------------------------------------
@@ -166,7 +262,8 @@ namespace DigitalMuseum.Web.Controllers
                     Id = item.Id,
                     ExhibitId = item.ExhibitId,
                     Title = item.Title,
-                    Description = item.Description
+                    Description = item.Description,
+                    ImageUrl = item.ImageUrl
                 });
             }
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
@@ -194,7 +291,7 @@ namespace DigitalMuseum.Web.Controllers
 
             if (!ModelState.IsValid)
             {
-                return View(model);
+                return await ShowEditWithErrorsAsync(model);
             }
 
             try
@@ -220,7 +317,23 @@ namespace DigitalMuseum.Web.Controllers
                 ModelState.AddModelError(string.Empty, "Could not reach the exhibit items API.");
             }
 
-            return View(model);
+            return await ShowEditWithErrorsAsync(model);
+        }
+
+        private async Task<IActionResult> ShowEditWithErrorsAsync(ExhibitItemUpdateViewModel model)
+        {
+            try
+            {
+                var url = $"{ItemsUrl(model.ExhibitId)}/{Uri.EscapeDataString(model.Id)}";
+                var item = await _api.GetFromJsonAsync<ExhibitItemViewModel>(url);
+                model.ImageUrl = item?.ImageUrl;
+            }
+            catch (HttpRequestException)
+            {
+                model.ImageUrl = null;
+            }
+
+            return View(nameof(Edit), model);
         }
 
         // Quick-Edit for Existing Exhibit Items ----------------------------------------------------------------------------

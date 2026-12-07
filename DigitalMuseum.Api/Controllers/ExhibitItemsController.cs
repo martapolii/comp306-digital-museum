@@ -6,6 +6,7 @@ using DigitalMuseum.Data.Models;
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
+using Amazon.S3.Transfer;
 
 namespace DigitalMuseum.Api.Controllers;
 
@@ -60,7 +61,20 @@ public class ExhibitItemsController : ControllerBase
             return NotFound(); // no item with this Id in this exhibit
         }
 
-        return Ok(_mapper.Map<ExhibitItemDto>(item));
+        // map the item to a DTO and generate a pre-signed URL for the image if it exists
+        var response = _mapper.Map<ExhibitItemDto>(item);
+        var bucketName = _configuration["MuseumImages:BucketName"];
+        if (!string.IsNullOrWhiteSpace(item.ImageKey) && !string.IsNullOrWhiteSpace(bucketName))
+        {
+            response.ImageUrl = await _s3.GetPreSignedURLAsync(new GetPreSignedUrlRequest
+            {
+                BucketName = bucketName,
+                Key = item.ImageKey,
+                Expires = DateTime.UtcNow.AddMinutes(5)
+            });
+        }
+
+        return Ok(response);
     }
 
     // POST - save a new item under an existing exhibit
@@ -134,6 +148,22 @@ public class ExhibitItemsController : ControllerBase
         return await _repository.DeleteAsync(exhibitId, id) ? NoContent() : NotFound();
     }
 
+    // DELETE an item's image by Id, only if it belongs to the exhibit in the route
+    [HttpDelete("{id}/image")]
+    public async Task<IActionResult> RemoveImage(string exhibitId, string id)
+    {
+        var updated = await _repository.PatchAsync(exhibitId, id, current => new ExhibitItem
+        {
+            Id = current.Id,
+            ExhibitId = current.ExhibitId,
+            Title = current.Title,
+            Description = current.Description,
+            ImageKey = null
+        });
+
+        return updated ? NoContent() : NotFound();
+    }
+
     // inject the IAmazonS3 client & read the bucket
     [HttpPost("{id}/image")]
     [Consumes("multipart/form-data")]
@@ -149,39 +179,15 @@ public class ExhibitItemsController : ControllerBase
         {
             return NotFound();
         }
-        // require a nonempty jpeg or png under 5MB
+        // require a nonempty JPEG or PNG file
         if (file is null || file.Length == 0)
         {
             return BadRequest("Choose an image to upload.");
-        }
-        if (file.Length > 5 * 1024 * 1024)
-        {
-            return BadRequest("Image must be 5MB or smaller.");
         }
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (extension is not(".jpg" or ".jpeg" or ".png"))
         {
             return BadRequest("Invalid file type. Only JPEG and PNG images allowed.");
-        }
-
-        // open the file stream and read the first few bytes to check the signature
-        using var fileStream = file.OpenReadStream(); 
-        var header = new byte[8];
-        var bytesRead = await fileStream.ReadAtLeastAsync(
-            header, header.Length, throwOnEndOfStream: false,
-            cancellationToken: cancellationToken);
-
-        // check the file signature to ensure it's a valid JPEG or PNG
-        byte[] pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-        var isPng = bytesRead == header.Length && header.SequenceEqual(pngSignature);
-        var isJpeg = bytesRead >= 3
-            && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
-
-        // ensure the file extension matches the actual image type
-        var expectsPng = extension == ".png";
-        if ((expectsPng && !isPng) || (!expectsPng && !isJpeg))
-        {
-            return BadRequest("The image contents must match its file extension.");
         }
 
         // get the S3 bucket name from configuration, return 503 if missing
@@ -197,15 +203,16 @@ public class ExhibitItemsController : ControllerBase
         var imageKey = $"exhibit-images/{item.ExhibitId}/{item.Id}/{Guid.NewGuid():N}{extension}";
 
         // try to upload the image to S3, return 502 if S3 fails 
-        fileStream.Position = 0; // Start from byte zero so S3 gets the complete image
         try
         {
-            await _s3.PutObjectAsync(new PutObjectRequest
+            using var fileStream = file.OpenReadStream();
+            using var transferUtility = new TransferUtility(_s3);
+            await transferUtility.UploadAsync(new TransferUtilityUploadRequest
             {
                 BucketName = bucketName,
                 Key = imageKey,
                 InputStream = fileStream,
-                ContentType = expectsPng ? "image/png" : "image/jpeg"
+                ContentType = extension == ".png" ? "image/png" : "image/jpeg"
             }, cancellationToken);
         }
         catch (Exception exception) when (
@@ -234,12 +241,10 @@ public class ExhibitItemsController : ControllerBase
         // safeguard for if the item is deleted while the image is uploading
         try
         {
-            using var cleanupTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            await _s3.DeleteObjectAsync(bucketName, imageKey, cleanupTimeout.Token);
+            await _s3.DeleteObjectAsync(bucketName, imageKey);
         }
         catch (Exception exception) when (
-            exception is AmazonServiceException or AmazonClientException
-                or HttpRequestException or OperationCanceledException)
+            exception is AmazonServiceException or AmazonClientException or HttpRequestException)
         {
             _logger.LogWarning(exception, "Could not clean up uploaded image {ImageKey}.", imageKey);
         }
