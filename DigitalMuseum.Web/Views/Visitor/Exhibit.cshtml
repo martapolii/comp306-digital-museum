@@ -11,11 +11,18 @@
 <p>@exhibit.Description</p>
 
 <h2>Items</h2>
-<ul>
-    @foreach (var item in Model.Items)
-    {
-        <li><a asp-action="Item" asp-route-id="@item.Id" asp-route-exhibitId="@exhibit.Id">@item.Title</a></li>
-    }
-</ul>
+@if (Model.Items.Count == 0)
+{
+    <p>No items in this exhibit yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in Model.Items)
+        {
+            <li><a asp-action="Item" asp-route-id="@item.Id" asp-route-exhibitId="@exhibit.Id">@item.Title</a></li>
+        }
+    </ul>
+}
 
 <a asp-action="Subject" asp-route-subject="@exhibit.Subject">Back to exhibits</a>

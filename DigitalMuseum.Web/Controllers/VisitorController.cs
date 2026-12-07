@@ -31,19 +31,26 @@ namespace DigitalMuseum.Web.Controllers
 
             if (selectedSubject is null)
             {
-                return NotFound();
+                return ShowProblem("Choose History, Biology, or Art to browse exhibits.");
             }
 
-            var exhibits = await _api.GetFromJsonAsync<ExhibitViewModel[]>("api/exhibits")
-                ?? Array.Empty<ExhibitViewModel>();
+            try
+            {
+                var exhibits = await _api.GetFromJsonAsync<ExhibitViewModel[]>("api/exhibits")
+                    ?? Array.Empty<ExhibitViewModel>();
 
-            // keeps only the exhibits for the subject the visitor picked
-            var matchingExhibits = exhibits.Where(exhibit =>
-                string.Equals(exhibit.Subject?.Trim(), selectedSubject, StringComparison.OrdinalIgnoreCase))
-                .ToArray();
+                // keeps only the exhibits for the subject the visitor picked
+                var matchingExhibits = exhibits.Where(exhibit =>
+                    string.Equals(exhibit.Subject?.Trim(), selectedSubject, StringComparison.OrdinalIgnoreCase))
+                    .ToArray();
 
-            ViewData["Subject"] = selectedSubject;
-            return View(matchingExhibits);
+                ViewData["Subject"] = selectedSubject;
+                return View(matchingExhibits);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                return ApiUnavailable();
+            }
         }
 
         // Method to show the details of a specific exhibit
@@ -52,17 +59,18 @@ namespace DigitalMuseum.Web.Controllers
         {
             if (string.IsNullOrWhiteSpace(id))
             {
-                return NotFound();
+                return ShowProblem("Choose an exhibit to see its details.");
             }
 
             var exhibitUrl = $"api/exhibits/{Uri.EscapeDataString(id)}";
+            ExhibitViewModel? exhibit = null;
 
             try
             {
-                var exhibit = await _api.GetFromJsonAsync<ExhibitViewModel>(exhibitUrl);
+                exhibit = await _api.GetFromJsonAsync<ExhibitViewModel>(exhibitUrl);
                 if (exhibit is null)
                 {
-                    return NotFound();
+                    return ShowProblem("We couldn't find that exhibit.");
                 }
 
                 // the items endpoint already filters by exhibit ID
@@ -77,7 +85,11 @@ namespace DigitalMuseum.Web.Controllers
             }
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
             {
-                return NotFound();
+                return ShowProblem("We couldn't find that exhibit.", subject: exhibit?.Subject);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                return ApiUnavailable(subject: exhibit?.Subject);
             }
         }
 
@@ -85,9 +97,14 @@ namespace DigitalMuseum.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> Item(string? exhibitId, string? id)
         {
-            if (string.IsNullOrWhiteSpace(exhibitId) || string.IsNullOrWhiteSpace(id))
+            if (string.IsNullOrWhiteSpace(exhibitId))
             {
-                return NotFound();
+                return ShowProblem("Choose an exhibit to see its items.");
+            }
+
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return ShowProblem("Choose an item to see its details.", exhibitId: exhibitId);
             }
 
             // the API uses both IDs to look up the item in its exhibit
@@ -96,12 +113,36 @@ namespace DigitalMuseum.Web.Controllers
             try
             {
                 var item = await _api.GetFromJsonAsync<ExhibitItemViewModel>(itemUrl);
-                return item is null ? NotFound() : View(item);
+                return item is null
+                    ? ShowProblem("We couldn't find that item in this exhibit.", exhibitId: exhibitId)
+                    : View(item);
             }
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
             {
-                return NotFound();
+                return ShowProblem("We couldn't find that item in this exhibit.", exhibitId: exhibitId);
             }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                return ApiUnavailable(exhibitId: exhibitId);
+            }
+        }
+
+        // shows a 503 Service Unavailable page with a message and optional subject/exhibit info
+        private IActionResult ApiUnavailable(string? subject = null, string? exhibitId = null)
+        {
+            return ShowProblem("The museum is temporarily unavailable. Please try again.",
+                StatusCodes.Status503ServiceUnavailable, subject, exhibitId);
+        }
+
+        // keeps the error status and shows a Back link with the info we have
+        private IActionResult ShowProblem(string message, int statusCode = StatusCodes.Status404NotFound,
+            string? subject = null, string? exhibitId = null)
+        {
+            Response.StatusCode = statusCode;
+            ViewData["Title"] = statusCode == StatusCodes.Status404NotFound ? "Page not found" : "Museum unavailable";
+            ViewData["Subject"] = subject;
+            ViewData["ExhibitId"] = exhibitId;
+            return View("Problem", model: message);
         }
     }
 }
