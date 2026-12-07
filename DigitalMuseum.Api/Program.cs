@@ -22,13 +22,14 @@ public class Program
             builder.Services.AddSingleton(dynamoDbSettings);
             builder.Services.AddSingleton(DynamoDbClientFactory.Create(dynamoDbSettings));
             builder.Services.AddSingleton<IExhibitRepository, DynamoDbExhibitRepository>();
+            builder.Services.AddSingleton<IExhibitItemRepository, DynamoDbExhibitItemRepository>();
         }
         else
         {
             builder.Services.AddSingleton<IExhibitRepository, ExhibitRepository>(); // when controller asks for IExhibitRepository, ASP.NET Core will supply a ExhibitRepository
+            builder.Services.AddSingleton<IExhibitItemRepository, ExhibitItemRepository>(); // same for exhibit items
         }
 
-        builder.Services.AddSingleton<IExhibitItemRepository, ExhibitItemRepository>(); // same for exhibit items
         builder.Services.AddAutoMapper(_ => { }, typeof(ExhibitProfile)); // registers automapper + associated profile
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
