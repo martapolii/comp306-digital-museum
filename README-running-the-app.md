@@ -35,3 +35,22 @@ dotnet build .\DigitalMuseum.Api\DigitalMuseum.Api.csproj
 `dotnet run --project .\DigitalMuseum.Api\DigitalMuseum.Api.csproj --launch-profile http`
 - **AutoMapper** is already listed in the API project file and is restored during the build. For reference, this is the one-time command that was used to add it:
 `dotnet add .\DigitalMuseum.Api\DigitalMuseum.Api.csproj package AutoMapper --version 16.3.0`
+
+## Curator access for the local demo
+
+1. In Visual Studio, right-click **DigitalMuseum.Web** in Solution Explorer and select **Manage User Secrets**.
+2. Add the `Curator` section to `secrets.json`, keeping any existing settings. Replace both placeholders with your local demo credentials.
+
+   ```json
+   {
+     "Curator": {
+       "Username": "<your demo username>",
+       "Password": "<your demo password>"
+     }
+   }
+   ```
+
+   User Secrets stores these values outside the repository. Keep the demo credentials in `secrets.json`.
+
+3. Start the API and Web app using the HTTPS run commands above. Restart the Web app if it was already running when you saved `secrets.json`.
+4. Open the [Museum Portal](https://localhost:7109) and choose **Manage Exhibits** or **Curator Review**. Sign in with the credentials you configured. Confirm that you can open the curator screens, then sign out and confirm that they prompt for sign-in again.
