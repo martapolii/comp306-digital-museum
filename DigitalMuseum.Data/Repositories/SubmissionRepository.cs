@@ -1,12 +1,10 @@
-using System.Collections.Concurrent;
 using DigitalMuseum.Data.Models;
 
 namespace DigitalMuseum.Data.Repositories;
 
 public class SubmissionRepository(
-    IExhibitRepository exhibits, IExhibitItemRepository exhibitItems)
+    IExhibitRepository exhibits, IExhibitItemRepository exhibitItems, ISubmissionStore store)
 {
-    private readonly ConcurrentDictionary<string, Submission> _submissions = new();
     // Keep a submission's exhibit and content stable while it is being published.
     private readonly SemaphoreSlim _reviewLock = new(1);
 
@@ -21,20 +19,18 @@ public class SubmissionRepository(
             Status = "Pending"
         };
 
-        _submissions[submission.Reference] = submission;
+        store.Save(submission);
         return submission;
     }
 
     public Submission[] GetAll()
     {
-        return _submissions.Values.ToArray();
+        return store.GetAll();
     }
 
     public Submission? FindByReference(string reference)
     {
-        return _submissions.TryGetValue(reference, out var submission)
-            ? submission
-            : null;
+        return store.Find(reference);
     }
 
     public async Task<Submission?> UpdateAsync(
@@ -58,7 +54,7 @@ public class SubmissionRepository(
                 Status = current.Status
             };
 
-            _submissions[reference] = updated;
+            store.Save(updated);
             return updated;
         }
         finally
@@ -114,7 +110,7 @@ public class SubmissionRepository(
                 Status = status
             };
 
-            _submissions[reference] = reviewed;
+            store.Save(reviewed);
             return (reviewed, null);
         }
         finally
@@ -128,7 +124,7 @@ public class SubmissionRepository(
         await _reviewLock.WaitAsync();
         try
         {
-            return _submissions.TryRemove(reference, out _);
+            return store.Remove(reference);
         }
         finally
         {

@@ -13,6 +13,9 @@ public static class DynamoDbTableSetup
 
         // ExhibitItems: items are grouped by the exhibit they belong to, then found by their own Id
         await CreateTableAsync(db, settings.ExhibitItemsTable, partitionKey: "ExhibitId", sortKey: "Id");
+
+        // Submissions: one item per submission, found by its Reference
+        await CreateTableAsync(db, settings.SubmissionsTable, partitionKey: "Reference");
     }
 
     // creates a table with the given key(s) if it is missing, then waits until it is ready to use

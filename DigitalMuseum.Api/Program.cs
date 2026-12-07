@@ -23,11 +23,13 @@ public class Program
             builder.Services.AddSingleton(DynamoDbClientFactory.Create(dynamoDbSettings));
             builder.Services.AddSingleton<IExhibitRepository, DynamoDbExhibitRepository>();
             builder.Services.AddSingleton<IExhibitItemRepository, DynamoDbExhibitItemRepository>();
+            builder.Services.AddSingleton<ISubmissionStore, DynamoDbSubmissionStore>();
         }
         else
         {
             builder.Services.AddSingleton<IExhibitRepository, ExhibitRepository>(); // when controller asks for IExhibitRepository, ASP.NET Core will supply a ExhibitRepository
             builder.Services.AddSingleton<IExhibitItemRepository, ExhibitItemRepository>(); // same for exhibit items
+            builder.Services.AddSingleton<ISubmissionStore, InMemorySubmissionStore>(); // where SubmissionRepository saves submissions
         }
 
         builder.Services.AddAutoMapper(_ => { }, typeof(ExhibitProfile)); // registers automapper + associated profile
