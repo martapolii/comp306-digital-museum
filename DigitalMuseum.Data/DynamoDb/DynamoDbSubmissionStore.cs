@@ -58,7 +58,8 @@ public class DynamoDbSubmissionStore : ISubmissionStore
             {
                 TableName = _table,
                 Key = KeyOf(reference),
-                ConditionExpression = "attribute_exists(Reference)"
+                ConditionExpression = "attribute_exists(#reference)",
+                ExpressionAttributeNames = new Dictionary<string, string> { ["#reference"] = "Reference" }
             }).GetAwaiter().GetResult();
             return true;
         }
