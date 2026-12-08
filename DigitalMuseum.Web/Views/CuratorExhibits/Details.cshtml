@@ -11,10 +11,20 @@
 <p>@Model.Description</p>
 
 @* links to forms for: quick-edit (PATCH), full-edit (PUT), delete *@
-<a asp-action="QuickEdit" asp-route-id="@Model.Id">Quick edit</a> 
-<a asp-action="Edit" asp-route-id="@Model.Id">Edit exhibit</a>
-<a asp-action="Delete" asp-route-id="@Model.Id">Delete exhibit</a>
-<a asp-controller="CuratorExhibitItems" asp-action="Index" asp-route-exhibitId="@Model.Id">Manage items</a>
+<div class="d-flex flex-wrap gap-2 mt-4">
+    <a asp-action="QuickEdit" asp-route-id="@Model.Id"
+       class="btn btn-outline-primary">Quick edit</a>
 
+    <a asp-action="Edit" asp-route-id="@Model.Id"
+       class="btn btn-outline-primary">Edit exhibit</a>
 
-<a asp-action="Index">Back to exhibits</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id"
+       class="btn btn-outline-danger">Delete exhibit</a>
+
+    <a asp-controller="CuratorExhibitItems" asp-action="Index"
+       asp-route-exhibitId="@Model.Id"
+       class="btn btn-primary">Manage items</a>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">Back to exhibits</a>
+</div>
