@@ -1,4 +1,4 @@
-# Digital Museum Ports, API Endpoints, and Quick Links (Working List)
+# Digital Museum Ports, API Endpoints, and Quick Links 
 For setup and run commands, see [Running the app](README-running-the-app.md).
 
 ## Local ports
