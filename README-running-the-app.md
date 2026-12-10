@@ -1,23 +1,32 @@
-## Getting started
+# Running the App
 
-Open `DigitalMuseum.slnx` in Visual Studio and **build the solution** from PowerShell using the commands below. 
+Install the .NET 8 SDK and open two PowerShell terminals at the repository root. Run the API first, then the website. You can also open `DigitalMuseum.slnx` in Visual Studio.
 
-## Commands
+## Quick start
 
-Run these commands from the repository root (can use the Developer powershell in Visual Studio).
+### Terminal 1 — API
 
-### Run Commands: 
-- Run each in a **seperate terminal**, & keep them running
-- `Ctrl + C` & re-run these commands after changing associated code to restart the app
-- these commands **build + run** the projects + their apps & all dependencies (aka just run these 2 commands to build + run everything in this project)
+To browse the sample exhibit with in-memory data and no S3 photos, run these settings first. To use DynamoDB or S3, set the [storage options](#dynamodb-storage-optional) and [image configuration](README-summary-ports-endpoints-quickLinks.md#api-endpoints) you need before running the API command below.
+
 ```powershell
-# Builds/runs API + DATA projects/apps
+$env:Storage__Provider = 'InMemory'
+$env:MuseumImages__Region = 'ca-central-1'
+Remove-Item Env:MuseumImages__BucketName -ErrorAction SilentlyContinue
+```
+
+The API uses the region setting to initialize the S3 client when opening an exhibit item.
+
+```powershell
 dotnet run --project .\DigitalMuseum.Api\DigitalMuseum.Api.csproj --launch-profile https
 ```
+
+### Terminal 2 — Website
+
 ```powershell
-# Builds/Runs WEB project and app
 dotnet run --project .\DigitalMuseum.Web\DigitalMuseum.Web.csproj --launch-profile https
 ```
+
+Open the [Museum Portal](https://localhost:7109) and browse Dinosaurs, or open [Swagger UI](https://localhost:7147/swagger) to explore the API. Keep both terminals running. Press Ctrl+C to stop either app.
 
 ### Build Commands (Optional):
 - to check if code **compiles only** (can skip this & just run the Run commands, which build + launch all projects)
@@ -37,7 +46,7 @@ dotnet build .\DigitalMuseum.Api\DigitalMuseum.Api.csproj
 `dotnet add .\DigitalMuseum.Api\DigitalMuseum.Api.csproj package AutoMapper --version 16.3.0`
 
 ### DynamoDB storage (optional)
-- By default the API keeps exhibits, items and submissions **in memory** (`"Storage": { "Provider": "InMemory" }` in `DigitalMuseum.Api\appsettings.json`), so nothing else is needed to run it.
+- The quick start uses in-memory storage for exhibits, items, and submissions. Restarting the API resets in-memory data.
 - To keep the data in **DynamoDB** instead, set the environment variables below in the API's terminal **before** the API run command. They only last for that terminal.
 - On start, the API creates any missing tables (`Exhibits`, `ExhibitItems`, `Submissions`) and adds the sample data (6 exhibits with 2 items each) that is not there yet.
 
