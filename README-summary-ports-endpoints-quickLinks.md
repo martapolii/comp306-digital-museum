@@ -19,6 +19,8 @@ use the **Project** ports. The web app's `MuseumApi` client calls `http://localh
 If you run the API through IIS Express, update that base address to
 match the API's IIS Express address.
 
+The containerized API listens on HTTP port `8080` inside the Docker container and its ECS Fargate task.
+
 ## API endpoints
 
 #### Exhibits 
@@ -59,12 +61,12 @@ The API returns `400 Bad Request` for an invalid file, `404 Not Found` for an it
 | `GET` | `/api/submissions/{reference}` | Look up a submission's status by reference | `200 OK` |
 | `POST` | `/api/submissions` | Create a submission with `Pending` status and generate a reference | `201 Created` |
 | `PUT` | `/api/submissions/{reference}` | Replace the exhibit ID, title, and description while keeping the current status | `200 OK` |
-| `PATCH` | `/api/submissions/{reference}` | Set the submission status to `Approved` or `Rejected` | `200 OK` |
+| `PATCH` | `/api/submissions/{reference}` | Approve and publish a new exhibit item, or reject the proposal | `200 OK` |
 | `DELETE` | `/api/submissions/{reference}` | Delete a submission by reference | `204 No Content` |
 
 - Use the reference returned by `POST /api/submissions` to look up, update, or delete the submission.
-- To test `PATCH`, send `{"status":"Approved"}` or `{"status":"Rejected"}`. This endpoint updates the submission status.
-- The local repositories keep data in memory. Restarting the API clears submissions and restores the seeded exhibit and exhibit item.
+- To test `PATCH`, create a pending submission and send `{"status":"Approved"}` or `{"status":"Rejected"}` with its reference. Approval creates an item in the selected exhibit and marks the submission `Approved`. Rejection marks it `Rejected`.
+- In-memory storage resets when the API restarts. Records stored in AWS DynamoDB persist across API restarts.
 
 ## Curator Web routes
 
@@ -85,6 +87,9 @@ exhibit ID and `trex-skull` with the item ID you want to open.
 |---|---|---|---|
 | API Swagger | <https://localhost:7147/swagger> | <http://localhost:5101/swagger> | Browse and test the API endpoints |
 | Web app home | <https://localhost:7109/> | <http://localhost:5243/> | Open the web app |
+| Browse exhibits | <https://localhost:7109/Visitor> | <http://localhost:5243/Visitor> | Explore exhibits by subject |
+| Public exhibit | <https://localhost:7109/Visitor/Exhibit/dinosaurs> | <http://localhost:5243/Visitor/Exhibit/dinosaurs> | View the Dinosaurs exhibit and its items |
+| Public exhibit item | <https://localhost:7109/Visitor/Item/trex-skull?exhibitId=dinosaurs> | <http://localhost:5243/Visitor/Item/trex-skull?exhibitId=dinosaurs> | View an item and its photo, when available |
 | Curator sign-in | <https://localhost:7109/CuratorAccount/Login> | <http://localhost:5243/CuratorAccount/Login> | Sign in to manage exhibits and review submissions |
 | Manage exhibits | <https://localhost:7109/CuratorExhibits> | <http://localhost:5243/CuratorExhibits> | List exhibits and open their details |
 | Exhibit details | <https://localhost:7109/CuratorExhibits/Details/dinosaurs> | <http://localhost:5243/CuratorExhibits/Details/dinosaurs> | View the exhibit's name, subject, and description |
